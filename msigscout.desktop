@@ -1,0 +1,6 @@
+[Desktop Entry]
+Type=Application
+Name=MSigScout
+Exec=msigscout
+#Icon=myapp
+Categories=Utility;

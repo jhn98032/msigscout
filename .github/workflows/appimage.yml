@@ -1,0 +1,71 @@
+name: Build AppImage
+
+on:
+  push:
+    branches: [ "main", "master" ]
+  pull_request:
+    branches: [ "main", "master" ]
+
+jobs:
+  build-appimage:
+    runs-on: ubuntu-22.04
+
+    steps:
+    - name: Checkout main repository
+      uses: actions/checkout@v4
+
+    - name: Install system dependencies & Qt5
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          cmake \
+          qtbase5-dev \
+          qttools5-dev-tools \
+          libzip-dev \
+          doxygen \
+          graphviz \
+          libgl1-mesa-dev
+
+    - name: Checkout and build libmqtutil
+      run: |
+        git clone https://github.com/jhn98032/libmqtutil ../libmqtutil
+        cd ../libmqtutil && ./configure
+        cd ../libmqtutil && make
+        cd ../libmqtutil && sudo make install
+
+    - name: Checkout and build libmtreefile
+      run: |
+        git clone https://github.com/jhn98032/libmtreefile ../libmtreefile
+        cd ../libmtreefile && ./configure
+        cd ../libmtreefile && make
+        cd ../libmtreefile && sudo make install
+
+    - name: Build main Qt5 application
+      run: |
+        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+        cmake --build build -j$(nproc)
+        # Install into a local AppDir folder
+        DESTDIR=AppDir cmake --install build
+
+    - name: Install linuxdeployqt
+      run: |
+        wget https://github.com/probonopd/linuxdeployqt/releases/download/continuous/linuxdeployqt-continuous-x86_64.AppImage
+        chmod +x linuxdeployqt-continuous-x86_64.AppImage
+        sudo mv linuxdeployqt-continuous-x86_64.AppImage /usr/local/bin/linuxdeployqt
+
+    - name: Generate AppImage
+      run: |
+        # Copy desktop file and icon into AppDir root if not placed there by CMake
+        cp myapp.desktop AppDir/
+        cp myapp.png AppDir/
+        
+        # Run linuxdeployqt to bundle dependencies and generate AppImage
+        /usr/local/bin/linuxdeployqt AppDir/myapp.desktop -appimage -always-overwrite
+
+    - name: Upload AppImage Artifact
+      uses: actions/upload-artifact@v4
+      with:
+        name: myapp-x86_64.AppImage
+        path: "*.AppImage"
+        if-no-files-found: error
