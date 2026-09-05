@@ -19,7 +19,10 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y \
           build-essential \
-          cmake \
+          autoconf \
+          automake \
+          libtool \
+          pkg-config \
           qtbase5-dev \
           qttools5-dev-tools \
           libzip-dev \
@@ -30,23 +33,29 @@ jobs:
     - name: Checkout and build libmqtutil
       run: |
         git clone https://github.com/jhn98032/libmqtutil ../libmqtutil
-        cd ../libmqtutil && ./configure
-        cd ../libmqtutil && make
-        cd ../libmqtutil && sudo make install
+        cd ../libmqtutil
+        ./configure --prefix=/usr/local
+        make -j$(nproc)
+        sudo make install
+        sudo ldconfig
 
     - name: Checkout and build libmtreefile
       run: |
         git clone https://github.com/jhn98032/libmtreefile ../libmtreefile
-        cd ../libmtreefile && ./configure
-        cd ../libmtreefile && make
-        cd ../libmtreefile && sudo make install
+        cd ../libmqtutil
+        ./configure --prefix=/usr/local
+        make -j$(nproc)
+        sudo make install
+        sudo ldconfig
 
     - name: Build main Qt5 application
       run: |
-        cmake -S . -B build -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
-        cmake --build build -j$(nproc)
-        # Install into a local AppDir folder
-        DESTDIR=AppDir cmake --install build
+        # Configure with prefix=/usr for standard AppDir layout
+        ./configure --prefix=$(pwd)/AppDir
+        make -j$(nproc)
+        
+        # Install into the AppDir staging directory
+        make install
 
     - name: Install linuxdeployqt
       run: |
@@ -56,12 +65,11 @@ jobs:
 
     - name: Generate AppImage
       run: |
-        # Copy desktop file and icon into AppDir root if not placed there by CMake
-        cp myapp.desktop AppDir/
-        cp myapp.png AppDir/
+        cp data/msigscout.desktop AppDir/ || true
+        cp data/icon.png AppDir/msigscout.png || true
         
-        # Run linuxdeployqt to bundle dependencies and generate AppImage
-        /usr/local/bin/linuxdeployqt AppDir/myapp.desktop -appimage -always-overwrite
+        # Run linuxdeployqt to bundle dependencies and generate the AppImage
+        /usr/local/bin/linuxdeployqt AppDir/usr/share/applications/msigscout.desktop -appimage -always-overwrite
 
     - name: Upload AppImage Artifact
       uses: actions/upload-artifact@v4
@@ -69,3 +77,4 @@ jobs:
         name: myapp-x86_64.AppImage
         path: "*.AppImage"
         if-no-files-found: error
+
