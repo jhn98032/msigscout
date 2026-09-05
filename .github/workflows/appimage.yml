@@ -55,19 +55,25 @@ jobs:
         # Install into the AppDir staging directory
         ./build.py install --prefix=$(pwd)/AppDir
         
-    - name: Install linuxdeployqt
+    - name: Install linuxdeploy and Qt plugin
       run: |
-        wget https://github.com/probonopd/linuxdeployqt/releases/download/continuous/linuxdeployqt-continuous-x86_64.AppImage
-        chmod +x linuxdeployqt-continuous-x86_64.AppImage
-        sudo mv linuxdeployqt-continuous-x86_64.AppImage /usr/local/bin/linuxdeployqt
-
+        wget https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+        wget https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+    
+        chmod +x linuxdeploy-x86_64.AppImage
+        chmod +x linuxdeploy-plugin-qt-x86_64.AppImage
     - name: Generate AppImage
       run: |
         cp data/msigscout.desktop AppDir/ || true
         cp data/icon.png AppDir/msigscout.png || true
         
-        # Run linuxdeployqt to bundle dependencies and generate the AppImage
-        /usr/local/bin/linuxdeployqt AppDir/msigscout.desktop -appimage -always-overwrite
+        # Enable qt plugin
+        export EXTRA_QT_PLUGINS="svg"
+        
+        ./linuxdeploy-x86_64.AppImage \
+          --appdir AppDir \
+        --plugin qt \
+        --output appimage
 
     - name: Upload AppImage Artifact
       uses: actions/upload-artifact@v7
