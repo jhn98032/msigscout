@@ -68,12 +68,28 @@ jobs:
         cp data/icon.png AppDir/msigscout.png || true
         
         # Enable qt plugin
-        export EXTRA_QT_PLUGINS="svg"
+        #export EXTRA_QT_PLUGINS="svg"
+        #export EXTRA_QT_PLUGINS="iconengines"
+        export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:$PKG_CONFIG_PATH
         
+        # 1. Run linuxdeploy to collect dependencies
         ./linuxdeploy-x86_64.AppImage \
-          --appdir AppDir \
-        --plugin qt \
-        --output appimage
+            --appdir AppDir \
+            --plugin qt
+        
+        # 2. Strip debug symbols from libraries inside AppDir
+        find AppDir/ -type f \( -name "*.so*"  \) -exec strip --strip-unneeded {} + 2>/dev/null || true
+        
+        # 3. Clean up unneeded Qt translations
+        rm -rf AppDir/usr/translations/ AppDir/usr/share/qt5/translations/
+        
+        du -sh AppDir/* or find AppDir/ -type f -exec du -h {} + | sort -rh
+        
+        # 4. Generate AppImage with maximum XZ compression
+        #export COMPRESS_TYPE=xz
+        ./linuxdeploy-x86_64.AppImage \
+            --appdir AppDir \
+            --output appimage
 
     - name: Upload AppImage Artifact
       uses: actions/upload-artifact@v7
@@ -83,7 +99,7 @@ jobs:
         name: msigscout-x86_64.AppImage
         # A file, directory or wildcard pattern that describes what to upload
         # Required.
-        path: "*.AppImage"
+        path: "MSigScout*.AppImage"
         if-no-files-found: error
         # Whether to zip the artifact files before upload
         # If 'false', only a single file can be uploaded. The name of the file will be used as the artifact name (the 'name' parameter is ignored)
