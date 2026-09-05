@@ -262,7 +262,7 @@ QString insertDividersInString(QString text)
             QChar c = inText[i];
             if(i < pointPos || pointPos+1 < i)
             {
-                int num;
+                int num = -1;
                 if(i < pointPos)
                     num = (pointPos-i)%3;
                 else if(i > pointPos)
