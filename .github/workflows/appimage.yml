@@ -69,7 +69,7 @@ jobs:
         cp data/icon.png AppDir/msigscout.png || true
         
         # Run linuxdeployqt to bundle dependencies and generate the AppImage
-        /usr/local/bin/linuxdeployqt AppDir/usr/share/applications/msigscout.desktop -appimage -always-overwrite
+        /usr/local/bin/linuxdeployqt AppDir/msigscout.desktop -appimage -always-overwrite
 
     - name: Upload AppImage Artifact
       uses: actions/upload-artifact@v5
