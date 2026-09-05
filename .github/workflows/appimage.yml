@@ -52,12 +52,11 @@ jobs:
     - name: Build main Qt5 application
       run: |
         # Configure with prefix=/usr for standard AppDir layout
-        ./configure --prefix=$(pwd)/AppDir
-        make -j$(nproc)
+        ./build.py --build-all --prefix=$(pwd)/AppDir
         
         # Install into the AppDir staging directory
-        make install
-
+        ./build.py install --prefix=$(pwd)/AppDir
+        
     - name: Install linuxdeployqt
       run: |
         wget https://github.com/probonopd/linuxdeployqt/releases/download/continuous/linuxdeployqt-continuous-x86_64.AppImage
