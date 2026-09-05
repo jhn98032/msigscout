@@ -1,0 +1,11 @@
+*.o
+moc_*.cpp
+moc_*.h
+ui_*.h
+qrc_*
+src/mlogic
+src/mlogic.pro.user
+src/Makefile
+__pycache__
+src/.qmake.stash
+
