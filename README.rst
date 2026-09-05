@@ -1,8 +1,10 @@
 LogicAnalyzerGui
 ================
 
-A simple logic analyzer GUI using sigrok for accessing devices.
+A simple logic analyzer GUI using sigrok for accessing devices
+licensed according to GPL3.
 
+Written by Johan Henriksson johan[a]dexar.se.
 
 Dependencies
 ============
