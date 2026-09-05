@@ -12,7 +12,7 @@ jobs:
 
     steps:
     - name: Checkout main repository
-      uses: actions/checkout@v4
+      uses: actions/checkout@v5
 
     - name: Install system dependencies & Qt5
       run: |
@@ -28,6 +28,7 @@ jobs:
           libzip-dev \
           doxygen \
           graphviz \
+          libsigrok-dev \
           libgl1-mesa-dev
 
     - name: Checkout and build libmqtutil
@@ -72,9 +73,9 @@ jobs:
         /usr/local/bin/linuxdeployqt AppDir/usr/share/applications/msigscout.desktop -appimage -always-overwrite
 
     - name: Upload AppImage Artifact
-      uses: actions/upload-artifact@v4
+      uses: actions/upload-artifact@v5
       with:
-        name: myapp-x86_64.AppImage
+        name: msigscout-x86_64.AppImage
         path: "*.AppImage"
         if-no-files-found: error
 
