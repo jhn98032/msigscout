@@ -1,11 +1,20 @@
 *.o
+src/mlogic
+
+__pycache__
+
 moc_*.cpp
 moc_*.h
 ui_*.h
 qrc_*
-src/mlogic
+*.pro.user
 src/mlogic.pro.user
 src/Makefile
-__pycache__
 src/.qmake.stash
+tests/cli_test/.qmake.stash
+tests/cli_test/Makefile
+
+src/msigscout
+tests/cli_test/cli_test
+
 
