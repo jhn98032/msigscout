@@ -42,7 +42,7 @@ jobs:
     - name: Checkout and build libmtreefile
       run: |
         git clone https://github.com/jhn98032/libmtreefile ../libmtreefile
-        cd ../libmqtutil
+        cd ../libmtreefile
         ./configure --prefix=/usr/local
         make -j$(nproc)
         sudo make install
