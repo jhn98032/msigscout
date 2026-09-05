@@ -88,6 +88,6 @@ jobs:
         # Whether to zip the artifact files before upload
         # If 'false', only a single file can be uploaded. The name of the file will be used as the artifact name (the 'name' parameter is ignored)
         # Optional. Default is 'true'
-        archive: false
+        #archive: false
 
         
