@@ -1,5 +1,5 @@
-LogicAnalyzerGui
-================
+MSigScout
+=========
 
 A simple logic analyzer GUI using sigrok for accessing devices
 licensed according to GPL3.
