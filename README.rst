@@ -19,11 +19,5 @@ On Debian/Ubuntu/Mint:
 
 
 
-Links
-=====
-
-https://sigrok.org/api/libsigrok/0.5.2/a00096.html
-https://docs.gtk.org/glib/struct.Variant.html
-
 
 
