@@ -70,6 +70,7 @@ jobs:
         # Enable qt plugin
         #export EXTRA_QT_PLUGINS="svg"
         #export EXTRA_QT_PLUGINS="iconengines"
+        export EXTRA_QT_PLUGINS="imageformats"
         export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:$PKG_CONFIG_PATH
         
         # 1. Run linuxdeploy to collect dependencies
