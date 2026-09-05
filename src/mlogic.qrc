@@ -1,0 +1,13 @@
+<RCC>
+    <qresource prefix="/">
+        <file>res/zoom_follow.png</file>
+        <file>res/start.png</file>
+        <file>res/stop.png</file>
+        <file>res/zoom_to_fit.png</file>
+        <file>res/quit.png</file>
+        <file>res/tune.png</file>
+        <file>res/decode_settings.png</file>
+        <file>res/trigger_settings.png</file>
+        <file>../doc/logo_small.png</file>
+    </qresource>
+</RCC>
