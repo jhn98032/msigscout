@@ -8,7 +8,7 @@ on:
 
 jobs:
   build-appimage:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
     - name: Checkout main repository
@@ -19,8 +19,6 @@ jobs:
         sudo apt-get update
         sudo apt-get install -y \
           build-essential \
-          autoconf \
-          automake \
           libtool \
           pkg-config \
           qtbase5-dev \
@@ -74,7 +72,11 @@ jobs:
     - name: Upload AppImage Artifact
       uses: actions/upload-artifact@v7
       with:
+        # Name of the artifact to upload.
+        # Optional. Default is 'artifact'
         name: msigscout-x86_64.AppImage
+        # A file, directory or wildcard pattern that describes what to upload
+        # Required.
         path: "*.AppImage"
         if-no-files-found: error
         # Whether to zip the artifact files before upload
