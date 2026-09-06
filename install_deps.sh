@@ -1,8 +1,10 @@
 #!/bin/bash
 #
-# Will checkout and build all depencies needed
+# Will checkout and build all dependencies needed
 #
 set -e
+
+
 
 # Clones and checkout the latest tag
 # Arguments:
