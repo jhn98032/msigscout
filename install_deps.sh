@@ -4,9 +4,9 @@
 #
 set -e
 
-# Function: clone_latest_tag
+# Clones and checkout the latest tag
 # Arguments:
-#   $1: Repository URL (Required)
+#   $1: Git repository URL (Required)
 #   $2: Destination directory (Optional)
 clone_latest_tag() {
     local repo_url="$1"

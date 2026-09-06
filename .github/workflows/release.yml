@@ -31,23 +31,9 @@ jobs:
           file \
           wget
 
-    - name: Checkout and build libmqtutil
+    - name: Checkout and build dependencies
       run: |
-        git clone https://github.com/jhn98032/libmqtutil ../libmqtutil
-        cd ../libmqtutil
-        ./configure --prefix=/usr/local
-        make -j$(nproc)
-        sudo make install
-        sudo ldconfig
-
-    - name: Checkout and build libmtreefile
-      run: |
-        git clone https://github.com/jhn98032/libmtreefile ../libmtreefile
-        cd ../libmtreefile
-        ./configure --prefix=/usr/local
-        make -j$(nproc)
-        sudo make install
-        sudo ldconfig
+        ./install_deps.sh
 
     - name: Build main Qt5 application
       run: |
