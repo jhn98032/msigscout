@@ -57,7 +57,7 @@ clone_latest_tag  https://github.com/jhn98032/libmqtutil  deps/libmqtutil
 pushd deps/libmqtutil
 ./configure --prefix=/usr/local
 make
-make install
+sudo make install
 popd
 
 # Build libmtreefile
@@ -65,7 +65,7 @@ clone_latest_tag  https://github.com/jhn98032/libmtreefile  deps/libmtreefile
 pushd deps/libmtreefile
 ./configure --prefix=/usr/local
 make
-make install
+sudo make install
 popd
 
 ldconfig
