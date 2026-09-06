@@ -27,8 +27,8 @@ jobs:
           graphviz \
           libsigrok-dev \
           libgl1-mesa-dev \
-            file \
-            wget
+          file \
+          wget
 
     - name: Checkout and build libmqtutil
       run: |
@@ -84,8 +84,8 @@ jobs:
           # Rename output for clarity
           mv MSigScout-*.AppImage msigscout-${{ github.ref_name }}-x86_64.AppImage
 
-      - name: Create Source Code Tarball
-        run: |
+    - name: Create Source Code Tarball
+      run: |
           tar --exclude='.git' --exclude='AppDir' -czvf msigscout-source-${{ github.ref_name }}.tar.gz .
 
       # =========================================================
