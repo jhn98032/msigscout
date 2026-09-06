@@ -34,8 +34,28 @@ class Decoder : public QObject
 {
     Q_OBJECT
 public:
+    struct InputChannel
+    {
+        QString m_label; // Label of decoded channel (Eg: "MISO")
+        QString m_value; // Name of digital channel (Eg: "D1")
+        StreamUnit m_inputStreams;
+
+
+        int64_t getSampleRate() const { return m_inputStreams.getSampleRate();}
+        int64_t getOrigoIdx() const { return m_inputStreams.getOrigoIdx();}
+        BinBuffer *getInput() { return m_inputStreams.getInput(); }
+
+    };
+    struct OutputChannel
+    {
+        QString m_label; // Label of decoded channel (Eg: "MISO")
+        DecodeChannel *deCh;
+    };
+
+public:
     explicit Decoder(QObject *parent = nullptr);
 
+    virtual ~Decoder();
 
 
     virtual void start();
@@ -77,26 +97,28 @@ public:
     StreamUnit *getInputStream(int inIdx);
 
     void setDecodeChannel(int outIdx, DecodeChannel *deCh);
-    virtual int getOutputChannelCount() = 0;
-    virtual QString getOutputName(int outIdx) = 0;
+    int getOutputChannelCount() { return m_outputs.size(); }
+    Decoder::OutputChannel *addOutputChannel(QString name);
+    QString getOutputName(int outIdx);
 
 
 
     SettingsStore *getSettings() { return &m_conf; }
 
 protected:
-    void addInputChannel(QString label);
+    InputChannel* addInputChannel(QString label);
 
 signals:
     void onTriggered();
 
+public slots:
+    void onData();
+
 protected:
-    DecodeChannel *m_outChannels[4];
+    QVector<OutputChannel *> m_outputs;
     size_t m_inputSampleOrigo;  // The sample index of the first input sample received
     SettingsStore m_conf;
-    QStringList m_inputChannelLabel;
-    QStringList m_inputChannelValue;
-    StreamUnit m_inputStreams[4];
+    QVector<InputChannel*> m_inputs;
     QString m_label; //!< Name of the bus (Eg: "Debugserial #2")
 };
 

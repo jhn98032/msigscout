@@ -51,8 +51,6 @@ public:
 
     static Decoder *createSpiDecoder();
 
-    int getOutputChannelCount() { return 2; }
-    QString getOutputName(int outIdx);
 
 
 private:
@@ -62,7 +60,15 @@ private:
     int m_confWordSize;
     int m_confBitOrder;
 
+    Decoder::OutputChannel* m_outMosi;
+    Decoder::OutputChannel* m_outMiso;
+    Decoder::InputChannel* m_inMiso;
+    Decoder::InputChannel* m_inMosi;
+    Decoder::InputChannel* m_inCs;
+    Decoder::InputChannel* m_inSck;
 
+    size_t m_inputSampleOrigo;  // The sample index of the first input sample received
+    enum { CS_HIGH, CS_LOW} m_state;
 
 };
 #endif // FILE_DECODERSPI_H

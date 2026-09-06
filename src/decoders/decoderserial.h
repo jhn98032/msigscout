@@ -52,8 +52,6 @@ public:
 
     void *getEmptyData();
 
-    int getOutputChannelCount() { return 1; }
-    QString getOutputName(int outIdx) { Q_UNUSED(outIdx); return "serial"; }
 
     QString getTriggerTooltip();
 
@@ -67,8 +65,6 @@ public:
 private:
     void checkTrigger(uint8_t byte);
 
-public slots:
-    void onData();
 
 public:
 
@@ -83,6 +79,8 @@ public:
 
     QVector<char> m_triggerList;
     QVector<char> m_charQueue;
+    InputChannel *inChan;
+    Decoder::OutputChannel *m_outChannel;
 
 };
 

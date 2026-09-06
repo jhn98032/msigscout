@@ -29,13 +29,19 @@ Decoder::Decoder(QObject *parent)
 {
     m_inputSampleOrigo = 0;
 
-    for(int i = 0;i < 4;i++)
-        m_outChannels[i] = nullptr;
 
     m_conf.addString(&m_label, "", "", "Name", true, "Name of bus");
 
 }
 
+Decoder::~Decoder()
+{
+
+    for(InputChannel* inChan : m_inputs)
+    {
+        delete inChan;
+    }
+}
 
 
 
@@ -49,65 +55,97 @@ void Decoder::start()
 }
 
 
+void Decoder::onData()
+{
+    dispatchData();
+}
 
 
 
 void Decoder::setInputSampleRate(int inIdx, int64_t sampleRate)
 {
-    for(DecodeChannel *ch :m_outChannels)
+    for(OutputChannel *outChan :m_outputs)
     {
-        if(ch)
-            ch->setSampleRate(sampleRate);
+        if(outChan->deCh)
+            outChan->deCh->setSampleRate(sampleRate);
     }
-    m_inputStreams[inIdx].setInputSampleRate(sampleRate);
+    m_inputs[inIdx]->m_inputStreams.setInputSampleRate(sampleRate);
 }
 
 
 int Decoder::getInputChannelCount() const
 {
-    return m_inputChannelLabel.size();
+    return m_inputs.size();
 }
+
 
 void Decoder::setInputChannelValue(int inIdx, QString name)
 {
-    m_inputChannelValue[inIdx] = name;
+    m_inputs[inIdx]->m_value = name;
 }
 
 
+/**
+ * @brief Returns the name of the Decoder input channel. Eg: "D0"
+ */
 QString Decoder::getInputChannelValue(int inIdx) const
 {
-    return m_inputChannelValue[inIdx];
+    return m_inputs[inIdx]->m_value;
 }
+
+
 QString Decoder::getInputChannelLabel(int inIdx) const
 {
-    return m_inputChannelLabel[inIdx];
+    return m_inputs[inIdx]->m_label;
 }
 
 
-void Decoder::addInputChannel(QString name)
+Decoder::InputChannel* Decoder::addInputChannel(QString name)
 {
-    m_inputChannelLabel += name;
-    m_inputChannelValue += "";
+    InputChannel *inChan = new InputChannel();
+    m_inputs.append(inChan);
+
+    connect(&inChan->m_inputStreams, &StreamUnit::onDataInput, this, &Decoder::onData);
+
+    inChan->m_label += name;
+    inChan->m_value += "";
+    return inChan;
 }
 
 
 void Decoder::setOrigoIdx(int inIdx, int64_t origoIdx)
 {
-    m_inputStreams[inIdx].setOrigoIdx(origoIdx);
+    m_inputs[inIdx]->m_inputStreams.setOrigoIdx(origoIdx);
 }
+
 void Decoder::addInput(int inIdx, BinBuffer *buffer)
 {
-    m_inputStreams[inIdx].addInput(buffer);
+    m_inputs[inIdx]->m_inputStreams.addInput(buffer);
 }
+
+QString Decoder::getOutputName(int outIdx)
+{
+    return m_outputs[outIdx]->m_label;
+}
+
 
 StreamUnit *Decoder::getInputStream(int inIdx)
 {
-    return &m_inputStreams[inIdx];
+    return &m_inputs[inIdx]->m_inputStreams;
 }
 
 void Decoder::setDecodeChannel(int outIdx, DecodeChannel *deCh)
 {
-    m_outChannels[outIdx] = deCh;
+    m_outputs[outIdx]->deCh = deCh;
+}
+
+
+Decoder::OutputChannel* Decoder::addOutputChannel(QString name)
+{
+    OutputChannel* outChan = new OutputChannel();
+    outChan->m_label = name;
+    m_outputs.append(outChan);
+    return outChan;
 }
 
 

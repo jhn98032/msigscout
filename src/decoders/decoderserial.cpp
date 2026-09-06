@@ -41,6 +41,7 @@ DecoderSerial::DecoderSerial(QObject *parent)
 
     m_byteStartSampleIdx = -1;
 
+    m_outChannel = addOutputChannel("Serial");
 
     m_conf.addInt(&m_baudrate, 115200, "", "Baudrate", true, "Baudrate...");
 
@@ -48,22 +49,16 @@ DecoderSerial::DecoderSerial(QObject *parent)
 
     m_conf.addEnum(&m_parity, 0, enumValues, "", "Parity", true, "Parity...");
 
-    addInputChannel("Serial");
+    inChan = addInputChannel("Serial");
 
 
     m_conf.restoreDefaults();
 
-    for(StreamUnit &unit : m_inputStreams)
-        connect(&unit, &StreamUnit::onDataInput, this, &DecoderSerial::onData);
 
 }
 
 
 
-void DecoderSerial::onData()
-{
-    dispatchData();
-}
 
 
 void DecoderSerial::start()
@@ -199,20 +194,20 @@ void DecoderSerial::checkTrigger(uint8_t byte)
 
 void DecoderSerial::dispatchData()
 {
-    DecodeChannel *outChannel = m_outChannels[0];
+    DecodeChannel *deCh = m_outChannel->deCh;
 
-    int64_t sampleRate = m_inputStreams[0].getSampleRate();
+    int64_t sampleRate = inChan->getSampleRate();
     int baudRate = m_baudrate;
 
 
     double sampleFactor = (double)sampleRate/(double)baudRate;
 
     uint8_t byte = 0;
-    int64_t origoIdx = m_inputStreams[0].getOrigoIdx();
+    int64_t origoIdx = inChan->getOrigoIdx();
     //MTime origoT = MTime(origoIdx, sampleRate);
 
 
-    BinBuffer *inBuf = m_inputStreams[0].getInput();
+    BinBuffer *inBuf = inChan->getInput();
     if(!inBuf)
         return;
     for(int bufIdx = 0;bufIdx < inBuf->getSampleCount();bufIdx++)
@@ -253,14 +248,14 @@ void DecoderSerial::dispatchData()
                 //MTime duration(durationSamples, sampleRate);
 
                 CustomData data;
-                if(outChannel->isEmpty())
+                if(deCh->isEmpty())
                 {
                    data.m_isData = false;
                     data.m_byte = 0;
 #ifndef NDEBUG
                    data.magic = 0x67;
 #endif
-                   outChannel->addSection(origoIdx, (startIdx)-origoIdx+1, &data, sizeof(data));
+                   deCh->addSection(origoIdx, (startIdx)-origoIdx+1, &data, sizeof(data));
                 }
 
                 data.m_isData = true;
@@ -269,7 +264,7 @@ void DecoderSerial::dispatchData()
                 data.magic = 0x67;
 #endif
                 checkTrigger(byte);
-                outChannel->addSection(startIdx, durationSamples, &data, sizeof(data));
+                deCh->addSection(startIdx, durationSamples, &data, sizeof(data));
 
                 // Restart
                 m_lastBitIdx = -1;

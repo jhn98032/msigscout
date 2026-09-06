@@ -50,23 +50,20 @@ DecoderSpi::DecoderSpi(QObject *parent)
     QStringList enumValuesBitOrder = {"MSB first", "MSB last"};
     m_conf.addEnum(&m_confBitOrder,0, enumValuesBitOrder, "", "Bit order", true,  "Bit order");
 
-    addInputChannel("MOSI");
-    addInputChannel("MISO");
-    addInputChannel("SCK");
-    addInputChannel("CS");
 
+    m_inMosi = addInputChannel("MOSI");
+    m_inMiso = addInputChannel("MISO");
+    m_inSck = addInputChannel("SCK");
+    m_inCs = addInputChannel("CS");
+
+    m_outMosi = addOutputChannel("MOSI");
+    m_outMiso = addOutputChannel("MISO");
 
     m_conf.restoreDefaults();
+
+    m_state = CS_HIGH;
 }
 
-
-QString DecoderSpi::getOutputName(int outIdx)
-{
-    if(outIdx == 0)
-        return "MOSI";
-    else
-        return "MISO";
-}
 
 
 
@@ -79,9 +76,37 @@ Decoder *DecoderSpi::createSpiDecoder()
 
 void DecoderSpi::dispatchData()
 {
+    /*
     //BinBuffer *inBuf = m_inputStream.getInput();
+    BinBuffer *inCsBuf = m_inCs->getInput();
+    if(!inCsBuf)
+        return;
+    int buffIdx = 0;
+    while(buffIdx < inCsBuf->getSampleCount())
+    {
+        switch(m_state)
+        {
+        case CS_HIGH:
+        {
+            int lowIdx = inCsBuf->find(buffIdx, false);
+            if(lowIdx != -1)
+            {
+                buffIdx = lowIdx;
+                m_state = CS_LOW;
+            }
+        };break;
+        case CS_LOW:
+        {
 
+        };break;
+        }
+    }
+    delete inCsBuf;
+
+    m_inputSampleOrigo += inCsBuf->getSampleCount();
+*/
 }
+
 
 
 QString DecoderSpi::getTriggerTooltip()
