@@ -89,8 +89,8 @@ jobs:
           tar --exclude='.git' --exclude='AppDir' -czvf msigscout-source-${{ github.ref_name }}.tar.gz .
 
     - name: Create GitHub Release and Upload Assets
-        uses: ncipollo/release-action@v1
-        with:
+      uses: ncipollo/release-action@v1
+      with:
           artifacts: "msigscout-${{ github.ref_name }}-x86_64.AppImage,msigscout-source-${{ github.ref_name }}.tar.gz"
           token: ${{ secrets.GITHUB_TOKEN }}
           generateReleaseNotes: true
