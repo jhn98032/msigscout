@@ -63,6 +63,8 @@ jobs:
         chmod +x linuxdeploy-plugin-qt-x86_64.AppImage
     - name: Generate AppImage
       run: |
+        cp data/icon.png data/msigscout.png || true
+        
         # Enable qt plugin
         export EXTRA_QT_PLUGINS="svg"
         #export EXTRA_QT_PLUGINS="iconengines"
@@ -74,7 +76,7 @@ jobs:
             --appdir AppDir \
             --plugin qt \
             --desktop-file=data/msigscout.desktop \
-            --icon-file=data/icon.png \
+            --icon-file=data/msigscout.png \
             --executable=src/msigscout \
         
         # 2. Strip debug symbols from libraries inside AppDir
@@ -91,7 +93,7 @@ jobs:
         ./linuxdeploy-x86_64.AppImage \
             --appdir AppDir \
             --desktop-file=data/msigscout.desktop \
-            --icon-file=data/icon.png \
+            --icon-file=data/msigscout.png \
             --executable=src/msigscout \
             --output appimage 
             
