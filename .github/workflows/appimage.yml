@@ -71,24 +71,7 @@ jobs:
         #export EXTRA_QT_MODULES="imageformats"
         export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:$PKG_CONFIG_PATH
         
-        # 1. Run linuxdeploy to collect dependencies
-        ./linuxdeploy-x86_64.AppImage \
-            --appdir AppDir \
-            --plugin qt \
-            --desktop-file=data/msigscout.desktop \
-            --icon-file=data/msigscout.png \
-            --executable=src/msigscout \
-        
-        # 2. Strip debug symbols from libraries inside AppDir
-        find AppDir/ -type f \( -name "*.so*"  \) -exec strip --strip-unneeded {} + 2>/dev/null || true
-        
-        # 3. Clean up unneeded Qt translations
-        rm -rf AppDir/usr/translations/ AppDir/usr/share/qt5/translations/
-        rm -rf AppDir/usr/share/doc
-        
-        find AppDir/ -type f -exec du -h {} + | sort -rh
-        
-        # 4. Generate AppImage with maximum XZ compression
+        # Generate AppImage
         #export COMPRESS_TYPE=xz
         ./linuxdeploy-x86_64.AppImage \
             --appdir AppDir \

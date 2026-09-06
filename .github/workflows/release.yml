@@ -1,0 +1,102 @@
+name: Release Build
+
+on:
+  push:
+    tags:
+      - 't*' # Triggers on tags
+
+jobs:
+  build-appimage:
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Checkout main repository
+      uses: actions/checkout@v5
+
+    - name: Install system dependencies & Qt5
+      run: |
+        sudo apt-get update
+        sudo apt-get install -y \
+          build-essential \
+          libtool \
+          pkg-config \
+          qtbase5-dev \
+          qttools5-dev-tools \
+          libzip-dev \
+          doxygen \
+          graphviz \
+          libsigrok-dev \
+          libgl1-mesa-dev \
+            file \
+            wget
+
+    - name: Checkout and build libmqtutil
+      run: |
+        git clone https://github.com/jhn98032/libmqtutil ../libmqtutil
+        cd ../libmqtutil
+        ./configure --prefix=/usr/local
+        make -j$(nproc)
+        sudo make install
+        sudo ldconfig
+
+    - name: Checkout and build libmtreefile
+      run: |
+        git clone https://github.com/jhn98032/libmtreefile ../libmtreefile
+        cd ../libmtreefile
+        ./configure --prefix=/usr/local
+        make -j$(nproc)
+        sudo make install
+        sudo ldconfig
+
+    - name: Build main Qt5 application
+      run: |
+        ./build.py --build-all --prefix=$(pwd)/AppDir
+        
+        # Install into the AppDir staging directory
+        ./build.py install --prefix=$(pwd)/AppDir
+        
+    - name: Install linuxdeploy and Qt plugin
+      run: |
+        wget https://github.com/linuxdeploy/linuxdeploy/releases/download/continuous/linuxdeploy-x86_64.AppImage
+        wget https://github.com/linuxdeploy/linuxdeploy-plugin-qt/releases/download/continuous/linuxdeploy-plugin-qt-x86_64.AppImage
+    
+        chmod +x linuxdeploy-x86_64.AppImage
+        chmod +x linuxdeploy-plugin-qt-x86_64.AppImage
+    - name: Generate AppImage
+      run: |
+        cp data/icon.png data/msigscout.png || true
+        
+        # Enable qt plugin
+        export EXTRA_QT_PLUGINS="svg"
+        #export EXTRA_QT_PLUGINS="iconengines"
+        #export EXTRA_QT_MODULES="imageformats"
+        export PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:/usr/lib/x86_64-linux-gnu/pkgconfig:$PKG_CONFIG_PATH
+        
+        # Generate AppImage
+        #export COMPRESS_TYPE=xz
+        ./linuxdeploy-x86_64.AppImage \
+            --appdir AppDir \
+            --desktop-file=data/msigscout.desktop \
+            --icon-file=data/msigscout.png \
+            --executable=src/msigscout \
+            --output appimage 
+            
+          # Rename output for clarity
+          mv MSigScout-*.AppImage msigscout-${{ github.ref_name }}-x86_64.AppImage
+
+      - name: Create Source Code Tarball
+        run: |
+          tar --exclude='.git' --exclude='AppDir' -czvf msigscout-source-${{ github.ref_name }}.tar.gz .
+
+      # =========================================================
+      # Updated Release Step using ncipollo/release-action
+      # =========================================================
+      - name: Create GitHub Release and Upload Assets
+        uses: ncipollo/release-action@v1
+        with:
+          artifacts: "msigscout-${{ github.ref_name }}-x86_64.AppImage,msigscout-source-${{ github.ref_name }}.tar.gz"
+          token: ${{ secrets.GITHUB_TOKEN }}
+          generateReleaseNotes: true
+          draft: false
+          prerelease: false
+
