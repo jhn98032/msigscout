@@ -68,5 +68,5 @@ make
 sudo make install
 popd
 
-ldconfig
+sudo ldconfig
 
