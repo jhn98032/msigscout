@@ -3,7 +3,7 @@ name: Release Build
 on:
   push:
     tags:
-      - 't*' # Triggers on tags
+      - 'v*' # Triggers on tags
 
 jobs:
   build-appimage:
