@@ -16,7 +16,7 @@ On Debian/Ubuntu/Mint:
 
 .. code-block:: bash
 
-    # sudo apt install libsigrok-dev libzip-dev doxygen
+    sudo apt install libsigrok-dev libzip-dev doxygen
 
 Build and install
 =================
@@ -25,11 +25,14 @@ Download and build dependencies:
 
 .. code-block:: bash
 
-    # ./install_deps.sh
+    ./install_deps.sh
 
 then build and install MSigScout
 
 .. code-block:: bash
 
-    # make
-    # sudo make install
+    make
+    sudo make install
+
+
+
