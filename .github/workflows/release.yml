@@ -81,17 +81,14 @@ jobs:
             --executable=src/msigscout \
             --output appimage 
             
-          # Rename output for clarity
-          mv MSigScout-*.AppImage msigscout-${{ github.ref_name }}-x86_64.AppImage
+        # Rename output for clarity
+        mv MSigScout-*.AppImage msigscout-${{ github.ref_name }}-x86_64.AppImage
 
     - name: Create Source Code Tarball
       run: |
           tar --exclude='.git' --exclude='AppDir' -czvf msigscout-source-${{ github.ref_name }}.tar.gz .
 
-      # =========================================================
-      # Updated Release Step using ncipollo/release-action
-      # =========================================================
-      - name: Create GitHub Release and Upload Assets
+    - name: Create GitHub Release and Upload Assets
         uses: ncipollo/release-action@v1
         with:
           artifacts: "msigscout-${{ github.ref_name }}-x86_64.AppImage,msigscout-source-${{ github.ref_name }}.tar.gz"
