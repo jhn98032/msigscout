@@ -14,10 +14,22 @@ Make sure that you have all dependencies installed.
 
 On Debian/Ubuntu/Mint:
 
-    # sudo apt install libsigrok-dev
+.. code-block:: bash
 
+    # sudo apt install libsigrok-dev libzip-dev doxygen
 
+Build and install
+=================
 
+Download and build dependencies:
 
+.. code-block:: bash
 
+    # ./install_deps.sh
 
+then build and install MSigScout
+
+.. code-block:: bash
+
+    # make
+    # sudo make install
