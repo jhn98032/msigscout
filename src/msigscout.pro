@@ -2,7 +2,7 @@ TARGET=msigscout
 
 TEMPLATE = app
 
-SOURCES += mlogic.cpp \
+SOURCES += msigscout.cpp \
     blockvector.cpp \
     buffer.cpp \
     channel.cpp \
@@ -120,7 +120,7 @@ QMAKE_CXXFLAGS+=`libmtreefile-config --cflags`
 LIBS+=`libmtreefile-config --ldflags`
 
 RESOURCES += \
-    mlogic.qrc
+    msigscout.qrc
 
 CONFIG += link_pkgconfig
 PKGCONFIG += libsigrok

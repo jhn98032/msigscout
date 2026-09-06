@@ -325,10 +325,7 @@ void RleBinBuffer::clear(bool freeMem)
 }
 
 
-bool RleBinBuffer::operator [] (int index) const
-{
-    return getAt(index);
-}
+
 
 void RleBinBuffer::verify() const
 {

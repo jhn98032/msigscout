@@ -47,7 +47,7 @@ public:
 
 
     void clear(bool freeMem = true);
-    bool operator [] (int index) const;
+    bool operator [] (int index) const  { return getAt(index); }
     bool getAt(int index) const;
 
 
