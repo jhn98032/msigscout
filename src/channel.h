@@ -76,8 +76,8 @@ public:
 
 private:
     int m_channelHeight;
-    QString m_name;
-    QString m_label;
+    QString m_name;     // The name of the channel (Eg: "D0")
+    QString m_label;    // The label of the channel (Eg: "Clock 2")
 };
 
 

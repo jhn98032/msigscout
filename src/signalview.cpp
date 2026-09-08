@@ -2114,21 +2114,24 @@ void SignalView::mouseMoveEvent(QMouseEvent *event)
             int64_t startSampleIdx;
             wndPosToSampleIdx(mousePos, &channelIdx, &startSampleIdx);
             m_cursorSampleIdx = startSampleIdx;
-            if(channelIdx != -1 && m_session->isDigitalChannel(channelIdx))
+            DigitalChannel *diCh = nullptr;
+            if(channelIdx != -1)
+                m_session->getDigitalChannel(channelIdx);
+            if(diCh)
             {
                 if(channelIdx != -1 && 0 <= startSampleIdx && startSampleIdx < m_session->getSampleCount(channelIdx))
                 {
                     int prevIdx_ = -1;
-                    prevIdx_ = m_session->findValueChange(channelIdx, startSampleIdx, false);
+                    prevIdx_ = diCh->findValueChange(startSampleIdx, false);
                     if(prevIdx_ == -1)
                         firstIdx = 0;
                     else
                         firstIdx = prevIdx_+1;
 
-                    nextIdx = m_session->findValueChange(channelIdx, startSampleIdx, true);
+                    nextIdx = diCh->findValueChange(startSampleIdx, true);
                     if(nextIdx != -1)
                     {
-                        nextNextIdx = m_session->findValueChange(channelIdx, nextIdx, true);
+                        nextNextIdx = diCh->findValueChange(nextIdx, true);
 
                         if(sampleDeltaWndPos(channelIdx, firstIdx, nextIdx) > 15)
                         {

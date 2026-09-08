@@ -169,17 +169,6 @@ bool Session::isAnalogChannel(int channelIdx) const
 
 
 
-/**
- * @brief Searches for change in value starting from position startSampleIdx.
- * @return The sample idx of the first sample with different value (or -1 if no found).
-*/
-int Session::findValueChange(int channelIdx, int64_t startSampleIdx, bool searchForward)
-{
-    assert(0 <= channelIdx && channelIdx < m_channels.size());
-    DigitalChannel *ch = m_channels[channelIdx]->getDigitalChannel();
-    assert(ch!=nullptr);
-    return ch->findValueChange(startSampleIdx, searchForward);
-}
 
 
 
@@ -400,21 +389,6 @@ void Session::clearData()
 }
 
 
-
-
-
-void Session::appendSample(DigitalChannel *ch, bool v)
-{
-    assert(ch != nullptr);
-    ch->appendSample(v);
-}
-
-void Session::appendSample(int channelIdx, bool v)
-{
-    assert(0 <= channelIdx && channelIdx < 100);
-    assert(isDigitalChannel(channelIdx));
-    m_channels[channelIdx]->getDigitalChannel()->appendSample(v);
-}
 
 
 

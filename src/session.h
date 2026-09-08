@@ -67,8 +67,6 @@ public:
     bool isDigitalChannel(int channelIdx) const;
     bool isAnalogChannel(int channelIdx) const;
 
-    int findValueChange(int channelIdx, int64_t startSampleIdx, bool searchForward);
-
 
 
     int64_t getSampleCount(int channelIdx) const;
@@ -101,8 +99,6 @@ public:
     void setChannelHeight(int channelIdx, int height) { m_channels[channelIdx]->setChannelHeight(height); }
 
 
-    void appendSample(int channelIdx, bool v);
-    void appendSample(DigitalChannel *ch, bool v);
 
     QVector<DecodeChannel *> getDecodeChannels();
     QVector<AnalogChannel *> getAnalogChannels();
