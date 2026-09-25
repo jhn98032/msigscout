@@ -29,8 +29,7 @@ SOURCES += msigscout.cpp \
     settings.cpp \
     signalview.cpp \
     scale.cpp \
-    sigrok.cpp \
-    stream.cpp
+    sigrok.cpp
 
 
 FORMS += mainwindow.ui \
@@ -67,8 +66,7 @@ HEADERS += mainwindow.h \
     settings.h \
     signalview.h \
     scale.h \
-    sigrok.h \
-    stream.h
+    sigrok.h
 
 
 HEADERS += config.h

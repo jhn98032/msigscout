@@ -26,7 +26,6 @@
 #include "config.h"
 #include "blockvector.h"
 #include "hugerlebinbuffer.h"
-#include "stream.h"
 #include "circularbuffer.h"
 #include "mtime.h"
 
@@ -73,6 +72,9 @@ public:
     QString getChannelName() const { return m_name; }
     QString getChannelLabel() const { return m_label; }
     void setChannelLabel(QString label) { m_label = label; }
+
+signals:
+    void onNewData();
 
 private:
     int m_channelHeight;
@@ -130,8 +132,6 @@ public:
 private:
     const Section* getSectionAt(int idx) const;
 
-signals:
-    void onNewData();
 
 private:
     Decoder *m_decoder;
@@ -150,6 +150,14 @@ private:
     HugeRleBinBuffer m_data;
 
 public:
+    struct Iterator
+    {
+        bool getSample(int64_t idx);
+        bool isAtEnd();
+    };
+public:
+    Iterator getIterator()  { return Iterator(); }
+
     DigitalChannel(int64_t origoSampleIdx);
 
     int getMinChannelHeight() const { return MINIMUM_DIGITAL_CHANNEL_HEIGHT; }
@@ -167,8 +175,8 @@ public:
 
     size_t getTotalMemory() const;
 
-    int64_t getOrigoIdx() const { return m_origoIdx; }
-    void setOrigoIdx(int64_t origoIdx) { m_origoIdx = origoIdx; }
+    int64_t getFirstValidIdx() const { return m_origoIdx; }
+    int64_t getLastValidIdx() const { return m_origoIdx+(getSampleCount()-1); }
 
     MTime getOrigoT() const { return MTime(m_origoIdx, m_sampleRate); }
 
@@ -188,18 +196,15 @@ public:
     int64_t findValueChange(int64_t startSampleIdx, bool searchForward);
     int64_t getSampleCount() const;
 
-    void appendSample(bool v);
 
     // Get duration of session in seconds
     MTime getTotalDuration() const { return MTime(getSampleCount(), getSampleRate());}
 
-    HugeRleBinBuffer &getBuffer() { return m_data; }
+    HugeRleBinBuffer &getBuffer_() { return m_data; }
+    void append(const RleBinBuffer &src);
+    void appendSample(bool v);
 
-public slots:
-    void onData();
 
-public:
-    StreamUnit m_inStream;
 private:
     int64_t m_sampleRate;
     int64_t m_origoIdx; // The time of the first sample
@@ -251,7 +256,9 @@ public:
 
     void setOrigoT(MTime origoT){ m_origoIdx = origoT.multiplyToInt(m_sampleRate); }
 
-    int64_t getOrigoIdx() const { return m_origoIdx; }
+    int64_t getFirstValidIdx() const { return m_origoIdx; }
+    int64_t getLastValidIdx() const { return m_origoIdx+(getSampleCount()-1); }
+
 
     MTime getOrigoT() const { return MTime(m_origoIdx, m_sampleRate); }
     MTime getFirstSampleT() const { return getSampleT(0); }

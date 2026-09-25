@@ -61,26 +61,17 @@ DigitalChannel::DigitalChannel(int64_t origoSampleIdx)
     : m_sampleRate(0)
     , m_origoIdx(origoSampleIdx)
 {
-    connect(&m_inStream, &StreamUnit::onDataInput, this, &DigitalChannel::onData);
 
 }
 
 
-void DigitalChannel::onData()
+
+void DigitalChannel::append(const RleBinBuffer &src)
 {
-    BinBuffer * buff = nullptr;
-    do
-    {
-        buff = m_inStream.getInput();
-        if(buff)
-        {
-            m_data.append(*buff);
-            delete buff;
-        }
+    m_data.append(src);
 
-    }while(buff);
+    emit onNewData();
 }
-
 
 
 void DigitalChannel::appendSample(bool v)
@@ -114,8 +105,9 @@ void DigitalChannel::trimLeft(MTime firstT)
 
 void DigitalChannel::trimRight(MTime lastT)
 {
-    int64_t keepCount = lastT.multiplyToInt(getSampleRate())-m_origoIdx+1;
-    int64_t toRemove = getSampleCount() - keepCount;
+    int64_t keepCount = lastT.multiplyToInt(getSampleRate());
+    int64_t toRemove = getLastValidIdx() - keepCount;
+    if(toRemove > 0)
     m_data.trimRight(toRemove);
 
 }
@@ -129,13 +121,14 @@ SigState DigitalChannel::getSample(int64_t firstIdx, int64_t lastIdx)
 {
     assert(firstIdx < 2*1024*1024*1024LL);
     assert(lastIdx < 2*1024*1024*1024LL);
+    firstIdx -= m_origoIdx;
+    lastIdx -= m_origoIdx;
     return m_data.getSample(firstIdx, lastIdx);
 }
 
 int64_t DigitalChannel::getSampleIndexAtTime(MTime t)
 {
     int64_t sampleIdx = t.multiplyToInt(getSampleRate());
-    sampleIdx -= m_origoIdx;
     return sampleIdx;
 }
 
@@ -143,14 +136,14 @@ int64_t DigitalChannel::getSampleIndexAtTime(MTime t)
 bool DigitalChannel::getSampleAtTime(MTime t)
 {
     int64_t sampleIdx = getSampleIndexAtTime(t);
-    if(0 <= sampleIdx && sampleIdx < getSampleCount())
+    if(m_origoIdx <= sampleIdx && sampleIdx < m_origoIdx+getSampleCount())
         return getSample(sampleIdx);
     return false;
 }
 
 MTime DigitalChannel::getSampleT(int64_t sampleIdx) const
 {
-    return MTime(sampleIdx+m_origoIdx,m_sampleRate);
+    return MTime(sampleIdx,m_sampleRate);
 }
 
 
@@ -158,6 +151,8 @@ MTime DigitalChannel::getSampleT(int64_t sampleIdx) const
 bool DigitalChannel::getSample(int64_t idx)
 {
     assert(idx < 2*1024*1024*1024LL);
+    assert(m_origoIdx <= idx);
+    idx -= m_origoIdx;
     if(idx < m_data.getSampleCount())
         return m_data[idx];
     return 0;
@@ -189,7 +184,7 @@ void DigitalChannel::setSampleRate(int64_t sampleRate)
 */
 int64_t DigitalChannel::findValueChange(int64_t startSampleIdx, bool searchForward)
 {
-    assert(0 <= startSampleIdx && startSampleIdx < getSampleCount());
+    assert(m_origoIdx <= startSampleIdx && startSampleIdx < m_origoIdx+getSampleCount());
 
     bool pivotV = m_data[startSampleIdx];
     if(searchForward)
@@ -577,7 +572,7 @@ AnalogChannel::Page *AnalogChannel::appendPage()
 float AnalogChannel::getSampleAtTime(MTime t)
 {
     int64_t sampleIdx = getSampleIndexAtTime(t);
-    if(0 <= sampleIdx && sampleIdx < getSampleCount())
+    if(m_origoIdx <= sampleIdx && sampleIdx < m_origoIdx+getSampleCount())
         return getSample(sampleIdx);
     return 0.0;
 }
@@ -713,6 +708,8 @@ void AnalogChannel::append(const float *v, int count)
     }
 
     verify(false);
+
+    emit onNewData();
 }
 
 

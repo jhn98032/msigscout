@@ -20,6 +20,7 @@
 
 #include <mtreefile/mqtreefile.h>
 #include <cmath>
+#include <QTimer>
 
 #include "rle.h"
 #include "decoder.h"
@@ -29,10 +30,10 @@ using namespace mtreefile;
 
 enum
 {
-    SAMPLESFORMAT_DIG_CHAR = 0
-    ,SAMPLESFORMAT_DIG_ALGO1 = 1
-    ,SAMPLESFORMAT_DIG_ALGO2 = 2
-    ,SAMPLESFORMAT_ANALOG_FLOAT = 3
+    SAMPLESFORMAT_DIG_CHAR = 0          // Digital channel (stored uncompressed)
+    ,SAMPLESFORMAT_DIG_ALGO1 = 1        // Digital channel (stored using algorithm #1)
+    ,SAMPLESFORMAT_DIG_ALGO2 = 2        // Digital channel (stored using algorithm #2)
+    ,SAMPLESFORMAT_ANALOG_FLOAT = 3     // Analog channel
 
 };
 
@@ -43,6 +44,7 @@ Session::Session(QObject *parent)
     , m_streaming(false)
 {
 
+    m_dataChanged = false;
 
 }
 
@@ -95,6 +97,21 @@ void Session::trimRight(MTime lastT)
 MTime Session::getLastSampleT() const
 {
     return getTotalDuration() + getFirstSampleT();
+}
+
+
+void Session::onDataChangedLater()
+{
+    m_dataChanged = false;
+    emit dataChanged();
+}
+
+
+void Session::onDataChanged()
+{
+    if(m_dataChanged == false)
+        QTimer::singleShot(100, this, &Session::onDataChangedLater);
+    m_dataChanged = true;
 }
 
 
@@ -234,9 +251,7 @@ int Session::load(mtreefile::MQTreeFile *file)
             RleBinBuffer buffer;
             algo1_fromRle(rleBuffer, &buffer);
 
-            HugeRleBinBuffer &hugeBuffer = diCh->getBuffer();
-            hugeBuffer.clear();
-            hugeBuffer.append(buffer);
+            diCh->append(buffer);
 
         }
         else if(version == SAMPLESFORMAT_DIG_ALGO2)
@@ -281,7 +296,7 @@ void Session::save(mtreefile::MQTreeFile *file)
         {
             QString path = QString::asprintf("/ch%d", chIdx);
 
-            file->setFieldS64(path + "/origoIdx", diCh->getOrigoIdx());
+            file->setFieldS64(path + "/origoIdx", diCh->getFirstValidIdx());
             file->setFieldS64(path + "/sampleRate", diCh->getSampleRate());
 
             file->setFieldS64(path + "/sampleCount", diCh->getSampleCount());
@@ -291,7 +306,7 @@ void Session::save(mtreefile::MQTreeFile *file)
 
             // Get samples
             RleBinBuffer rleBuff;
-            HugeRleBinBuffer &hugeBuffer = diCh->getBuffer();
+            HugeRleBinBuffer &hugeBuffer = diCh->getBuffer_();
             for(int pageIdx = 0;pageIdx < hugeBuffer.getPageCount();pageIdx++)
             {
                 RleBinBuffer *buff = hugeBuffer.toRleBinBuffer(pageIdx);
@@ -321,7 +336,7 @@ void Session::save(mtreefile::MQTreeFile *file)
             QString path = QString::asprintf("/ch%d", chIdx);
 
             file->setFieldString(path + "/unit", anCh->getUnit());
-            file->setFieldS64(path + "/origoIdx", anCh->getOrigoIdx());
+            file->setFieldS64(path + "/origoIdx", anCh->getFirstValidIdx());
             file->setFieldDouble(path + "/origoT", anCh->getOrigoT().toSeconds());
             file->setFieldS64(path + "/sampleRate", anCh->getSampleRate());
 
@@ -399,6 +414,9 @@ DigitalChannel *Session::addDigitalChannel(QString name, int64_t origoSampleIdx)
     ch->setChannelHeight(DEFAULT_DIGITAL_HEIGHT);
 
     m_channels.append(ch);
+
+    connect(ch, &DigitalChannel::onNewData,this, &Session::onDataChanged);
+
     return ch;
 }
 
@@ -410,6 +428,9 @@ AnalogChannel *Session::addAnalogChannel(QString name, int64_t origoSampleIdx)
     ch->setChannelHeight(DEFAULT_ANALOG_HEIGHT);
 
     m_channels.append(ch);
+
+    connect(ch, &AnalogChannel::onNewData,this, &Session::onDataChanged);
+
     return ch;
 }
 
@@ -420,6 +441,9 @@ DecodeChannel *Session::addDecodeChannel(QString name, Decoder *decoder)
     ch->setChannelHeight(DEFAULT_DECODER_HEIGHT);
 
     m_channels.append(ch);
+
+    connect(ch, &DecodeChannel::onNewData,this, &Session::onDataChanged);
+
     return ch;
 }
 

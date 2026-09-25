@@ -23,7 +23,6 @@
 #include <QVariant>
 #include <QStringList>
 
-#include "stream.h"
 #include "session.h"
 #include "settingsstore.h"
 
@@ -38,12 +37,10 @@ public:
     {
         QString m_label; // Label of decoded channel (Eg: "MISO")
         QString m_value; // Name of digital channel (Eg: "D1")
-        StreamUnit m_inputStreams;
+        DigitalChannel *m_diCh;
 
 
-        int64_t getSampleRate() const { return m_inputStreams.getSampleRate();}
-        int64_t getOrigoIdx() const { return m_inputStreams.getOrigoIdx();}
-        BinBuffer *getInput() { return m_inputStreams.getInput(); }
+        int64_t getSampleRate() const { return m_diCh->getSampleRate();}
 
     };
     struct OutputChannel
@@ -89,17 +86,17 @@ public:
     QString getInputChannelLabel(int inIdx) const;
     QString getInputChannelValue(int inIdx) const;
     void setInputChannelValue(int inIdx, QString name);
+    void setInputChannel(int inIdx, DigitalChannel *diCh);
 
-    void setOrigoIdx(int inIdx, int64_t origoIdx);
     void setInputSampleRate(int inIdx, int64_t sampleRate);
-    void addInput(int inIdx, BinBuffer *buffer);
 
-    StreamUnit *getInputStream(int inIdx);
+    DigitalChannel *getInputChannel(int inIdx);
 
     void setDecodeChannel(int outIdx, DecodeChannel *deCh);
     int getOutputChannelCount() { return m_outputs.size(); }
     Decoder::OutputChannel *addOutputChannel(QString name);
     QString getOutputName(int outIdx);
+
 
 
 
@@ -116,10 +113,10 @@ public slots:
 
 protected:
     QVector<OutputChannel *> m_outputs;
-    size_t m_inputSampleOrigo;  // The sample index of the first input sample received
     SettingsStore m_conf;
     QVector<InputChannel*> m_inputs;
     QString m_label; //!< Name of the bus (Eg: "Debugserial #2")
+    int64_t m_buffPos; // Current sample index in the current input sample
 };
 
 

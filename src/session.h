@@ -25,16 +25,11 @@
 #include "config.h"
 #include "blockvector.h"
 #include "buffer.h"
-#include "stream.h"
 #include "hugerlebinbuffer.h"
 #include "mtime.h"
-
-
-
-
-
-
 #include "channel.h"
+
+
 
 class Session : public QObject
 {
@@ -116,10 +111,16 @@ public:
 signals:
     void dataChanged();
 
+public slots:
+    void onDataChanged();
+private slots:
+    void onDataChangedLater();
+
 private:
 
     QVector<GenericChannel*> m_channels;
     bool m_streaming;
+    bool m_dataChanged;
 };
 
 

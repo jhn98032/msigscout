@@ -23,7 +23,6 @@
 #include <QVariant>
 #include <QStringList>
 
-#include "stream.h"
 #include "session.h"
 
 #include "../decoder.h"
@@ -68,9 +67,9 @@ private:
 
 public:
 
-    int64_t m_lastBitSamplePos; //!< The sampling position of the last byte
-    int64_t m_startPos;     //!< The position where the next byte sampling should be done at
-    int64_t m_byteStartSampleIdx;
+    int64_t m_lastBitSamplePos; //!< The sampling position of the last bit
+    int64_t m_startPos;     //!< The position where the next bit sampling should be done at
+    int64_t m_byteStartSampleIdx;   // The sampling position of the first bit
     int m_lastBitIdx;
 
     int m_baudrate;
@@ -81,6 +80,7 @@ public:
     QVector<char> m_charQueue;
     InputChannel *inChan;
     Decoder::OutputChannel *m_outChannel;
+    int64_t m_lastOrigoIdx;
 
 };
 

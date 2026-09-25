@@ -601,10 +601,11 @@ void SrDevice::onSessionStopped()
     for(int bitIdx = 0;bitIdx < m_enabledDigChannels.size();bitIdx++)
     {
         BinBuffer *channelBuffer = &(m_buffers[bitIdx]);
-        m_enabledDigChannels[bitIdx]->m_outStream.sendOutput(*channelBuffer);
-        channelBuffer->clear(false);
+        BinBuffer copyBuffer;
+        channelBuffer->swap(copyBuffer);
+        m_enabledDigChannels[bitIdx]->m_diCh->append(copyBuffer);
     }
-    emit onNewData();
+    //emit onNewData();
 
     sr_session_datafeed_callback_remove_all(m_session);
     sr_session_dev_remove_all(m_session);
@@ -623,8 +624,14 @@ int SrDevice::start()
     for(int chIdx = 0; chIdx < m_allChannels.size();chIdx++)
     {
         Channel *ch = m_allChannels[chIdx];
-
-        ch->m_outStream.setInputSampleRate(getSampleRate());
+        if(ch->m_diCh)
+            ch->m_diCh->setSampleRate(getSampleRate());
+        else if(ch->m_analogChannel)
+            ch->m_analogChannel->setSampleRate(getSampleRate());
+        else
+        {
+            assert(!ch->m_isEnabled);
+        }
     }
 
     //setSampleRate(1000);
@@ -877,14 +884,16 @@ void SrDevice::onDataFeed(const struct sr_datafeed_packet *packet)
 
                 triggerCheck(bitIdx);
 
-                m_enabledDigChannels[bitIdx]->m_outStream.sendOutput(*channelBuffer);
-                channelBuffer->clear(false);
+                RleBinBuffer copyBuffer;
+                channelBuffer->swap(copyBuffer);
+                m_enabledDigChannels[bitIdx]->m_diCh->append(copyBuffer);
+
             }
             m_lastSendTime.start();
 
             if(m_lastNewDataSignal.elapsed() > 30)
             {
-                emit onNewData();
+                //emit onNewData();
                 m_lastNewDataSignal.start();
             }
         }
@@ -995,7 +1004,7 @@ void SrDevice::onDataFeed(const struct sr_datafeed_packet *packet)
 
         if(m_lastNewDataSignal.elapsed() > 30)
         {
-            emit onNewData();
+            //emit onNewData();
             m_lastNewDataSignal.start();
         }
 

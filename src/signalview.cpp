@@ -89,9 +89,9 @@ void SignalViewMarker::moveTo(QPoint wndPos)
     DigitalChannel *diCh = m_view->m_session->getDigitalChannel(channelIdx);
     AnalogChannel *anCh = m_view->m_session->getAnalogChannel(channelIdx);
     if(diCh)
-        m_markerT = diCh->getSampleT(std::min(diCh->getSampleCount()-1,sampleIdx));
+        m_markerT = diCh->getSampleT(std::min(diCh->getLastValidIdx(),sampleIdx));
     else if(anCh)
-        m_markerT = anCh->getSampleT(std::min(anCh->getSampleCount()-1,sampleIdx));
+        m_markerT = anCh->getSampleT(std::min(anCh->getLastValidIdx(),sampleIdx));
 
 }
 
@@ -702,10 +702,10 @@ void SignalView::paintDigitalChannel(QPainter &painter, int channelOrigoY, int c
             int64_t firstSampleIdx = ch->getSampleIndexAtTime(firstSampleT);
             MTime lastSampleT = MTime::fromSecondsDouble((double)((x+1)-BORDER_LEFT)*m_scaleX) + m_origoTime;
             int64_t lastSampleIdx = ch->getSampleIndexAtTime(lastSampleT)-1;
-            if(lastSampleIdx < 0)
+            if(lastSampleIdx < ch->getFirstValidIdx())
                 continue;
-            lastSampleIdx = std::min(lastSampleIdx, m_session->getSampleCount()-1);
-            firstSampleIdx = std::max(firstSampleIdx, 0L);
+            lastSampleIdx = std::min(lastSampleIdx, ch->getLastValidIdx());
+            firstSampleIdx = std::max(firstSampleIdx, ch->getFirstValidIdx());
             if(firstSampleIdx > lastSampleIdx)
                 break;
 
@@ -769,11 +769,10 @@ void SignalView::paintDigitalChannel(QPainter &painter, int channelOrigoY, int c
         // Calculate the first and last sample index to start to draw
         int64_t startSampleIdx = ch->getSampleIndexAtTime(wndPosToTimeX(BORDER_LEFT))-2;
         int64_t endSampleIdx = ch->getSampleIndexAtTime(wndPosToTimeX(width()))+2;
-        endSampleIdx = std::min(endSampleIdx, ch->getSampleCount()-1);
+        endSampleIdx = std::min(endSampleIdx, ch->getLastValidIdx());
 
         startSampleIdx -= 10;
-        if(startSampleIdx < 0)
-            startSampleIdx = 0;
+        startSampleIdx = std::max(startSampleIdx, ch->getFirstValidIdx());
 
 
         QPoint prevPos;
@@ -831,7 +830,7 @@ void SignalView::paintDigitalChannel(QPainter &painter, int channelOrigoY, int c
 
 
     // Draw cursor sample
-    if(0 <= m_cursorSampleIdx && m_cursorSampleIdx < ch->getSampleCount() && cfg.m_enableCursor)
+    if(ch->getFirstValidIdx() <= m_cursorSampleIdx && m_cursorSampleIdx <= ch->getLastValidIdx() && cfg.m_enableCursor)
     {
         bool selVal;
         selVal = ch->getSample(m_cursorSampleIdx);
@@ -953,8 +952,8 @@ void SignalView::paintAnalogChannel(QPainter &painter, int channelOrigoY, int ch
             int64_t lastSampleIdx = anCh->getSampleIndexAtTime(lastSampleT);
             if(lastSampleIdx < 0)
                 continue;
-            lastSampleIdx = std::min(lastSampleIdx, anCh->getSampleCount()-1);
-            firstSampleIdx = std::max(firstSampleIdx, (int64_t)0);
+            lastSampleIdx = std::min(lastSampleIdx, anCh->getLastValidIdx());
+            firstSampleIdx = std::max(firstSampleIdx, (int64_t)anCh->getFirstValidIdx());
             if(firstSampleIdx > lastSampleIdx)
                 break;
 
@@ -980,7 +979,7 @@ void SignalView::paintAnalogChannel(QPainter &painter, int channelOrigoY, int ch
         // Calculate the first and last sample index to start to draw
         int64_t startSampleIdx = anCh->getSampleIndexAtTime(wndPosToTimeX(BORDER_LEFT))-2;
         int64_t endSampleIdx = anCh->getSampleIndexAtTime(wndPosToTimeX(width()))+2;
-        endSampleIdx = std::min(endSampleIdx, (int64_t)anCh->getSampleCount()-1);
+        endSampleIdx = std::min(endSampleIdx, (int64_t)anCh->getLastValidIdx());
 
         startSampleIdx -= 10;
         if(startSampleIdx < 0)
@@ -1047,7 +1046,7 @@ void SignalView::paintAnalogChannel(QPainter &painter, int channelOrigoY, int ch
 
 
     // Draw cursor sample
-    if(0 <= m_cursorSampleIdx && m_cursorSampleIdx < anCh->getSampleCount() && cfg.m_enableCursor)
+    if(anCh->getFirstValidIdx() <= m_cursorSampleIdx && m_cursorSampleIdx <= anCh->getLastValidIdx() && cfg.m_enableCursor)
     {
         double selVal;
         selVal = anCh->getSample(m_cursorSampleIdx);
@@ -1189,12 +1188,12 @@ void SignalView::paintChannel(QPainter &painter, int channelIdx, int channelOrig
         textRect = QRect(2,channelOrigoY+1,BORDER_LEFT-4,channelHeight-1);
         if(diCh)
         {
-            if(0 <= m_cursorSampleIdx && m_cursorSampleIdx < diCh->getSampleCount())
+            if(diCh->getFirstValidIdx() <= m_cursorSampleIdx && m_cursorSampleIdx <= diCh->getLastValidIdx())
                 text = sampleValueToString(diCh->getSample(m_cursorSampleIdx));
         }
         if(anCh)
         {
-            if(0 <= m_cursorSampleIdx && m_cursorSampleIdx < anCh->getSampleCount())
+            if(anCh->getFirstValidIdx() <= m_cursorSampleIdx && m_cursorSampleIdx <= anCh->getLastValidIdx())
                 text = sampleValueToString(anCh, anCh->getSample(m_cursorSampleIdx), calcPrecision(anCh));
         }
         if(!text.isEmpty())
@@ -1457,7 +1456,7 @@ void SignalView::drawMarker(QPainter &painter, int channelIdx, GenericChannel *g
         {
 
             int64_t sampleIdx = diCh->getSampleIndexAtTime(marker.m_markerT);
-            if(0 <= sampleIdx && sampleIdx < diCh->getSampleCount())
+            if(diCh->getFirstValidIdx() <= sampleIdx && sampleIdx <= diCh->getLastValidIdx())
             {
                 bool v = diCh->getSample(sampleIdx);
                 p_ = samplePosToViewPos(channelIdx, sampleIdx, v);
@@ -1469,7 +1468,7 @@ void SignalView::drawMarker(QPainter &painter, int channelIdx, GenericChannel *g
         if(anCh)
         {
             int64_t sampleIdx = anCh->getSampleIndexAtTime(marker.m_markerT);
-            if(0 <= sampleIdx && sampleIdx < anCh->getSampleCount())
+            if(anCh->getFirstValidIdx() <= sampleIdx && sampleIdx <= anCh->getLastValidIdx())
             {
                 double v = anCh->getSample(sampleIdx);
                 p_ = samplePosToViewPos(channelIdx, sampleIdx, v);

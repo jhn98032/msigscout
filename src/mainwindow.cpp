@@ -166,7 +166,6 @@ void MainWindow::onNewData()
 
 
 
-
     //for(SrDevice::Channel *ch : m_dev->m_enabledChannels)
     {
         //DigitalChannel *diCh = m_channelInfo[ch->getChannelIndex()];
@@ -480,14 +479,7 @@ void MainWindow::setupConnections()
     //
     Session *session = &sessionFrame->m_session;
 
-
-    if(m_dev)
-    {
-        for(SrDevice::Channel *ch : m_dev->m_enabledDigChannels)
-        {
-            ch->m_outStream.clearAllDest();
-        }
-    }
+    session->clearData();
 
     for(Decoder *decoder : m_decoders)
     {
@@ -499,31 +491,14 @@ void MainWindow::setupConnections()
             DigitalChannel *diCh = session->getDigitalChannelByName(channelName);
             if(diCh != nullptr)
             {
+                decoder->setInputChannel(inIdx, diCh);
 
             // Add existing data from the digital channel
-            decoder->setOrigoIdx(inIdx, diCh->getOrigoIdx());
-            decoder->setInputSampleRate(inIdx, diCh->getSampleRate());
-            HugeRleBinBuffer &hugeBuffer = diCh->getBuffer();
 
-            for(int pageIdx = 0;pageIdx < hugeBuffer.getPageCount();pageIdx++)
-            {
-                RleBinBuffer *buff = hugeBuffer.toRleBinBuffer(pageIdx);
-                decoder->addInput(inIdx, buff);
-                decoder->dispatchData();
-            }
+            decoder->dispatchData();
 
 
-            // Connect to the device
-            if(m_dev)
-            {
-                SrDevice::Channel *ch = m_dev->getChannelByName(diCh->getChannelName());
-                assert(ch != nullptr);
-                if(ch)
-                {
-                    ch->m_outStream.addDest(decoder->getInputStream(inIdx));
 
-                }
-            }
             }
         }
 
@@ -543,7 +518,7 @@ void MainWindow::setupConnections()
             if(diCh != nullptr)
             {
 
-            ch->m_outStream.addDest(&diCh->m_inStream);
+                ch->m_diCh = diCh;
             }
         }
 
@@ -729,7 +704,6 @@ void MainWindow::onCaptureSettings()
 
         m_dev = cfg.getDevice();
 
-        connect(m_dev, &SrDevice::onNewData, this, &MainWindow::onNewData );
         connect(m_dev, &SrDevice::onStateChanged, this, &MainWindow::onDeviceStateChanged );
 
 
@@ -938,6 +912,10 @@ void MainWindow::onStart()
         int64_t sampleRate = diCh->getSampleRate();
         decoder->setInputSampleRate(sampleRate);
         */
+
+        connect(session, &Session::dataChanged, decoder, &Decoder::onData);
+
+
         decoder->start();
     }
 

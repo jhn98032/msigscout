@@ -1,5 +1,5 @@
 /*
- * msigscout - 
+ * msigscout -
  * Copyright (C) 2026 Johan Henriksson johan[a]dexar.se
  *
  * msigscout is free software: you can redistribute it and/or modify
@@ -35,9 +35,10 @@ DecoderSerial::DecoderSerial(QObject *parent)
     : Decoder(parent)
     ,m_lastBitSamplePos(0)
 {
-
+    m_lastOrigoIdx = 0;
     m_startPos = -1;
     m_lastBitIdx = -1;
+    m_buffPos = 0;
 
     m_byteStartSampleIdx = -1;
 
@@ -67,9 +68,19 @@ void DecoderSerial::start()
     m_lastBitIdx = -1;
 
     m_byteStartSampleIdx = -1;
-    m_inputSampleOrigo = 0;
+    m_buffPos = 0;
 
     m_charQueue.clear();
+
+
+    DecodeChannel *deCh = m_outChannel->deCh;
+    DigitalChannel *diCh = inChan->m_diCh;
+    if(diCh)
+    {
+    int64_t sampleRate = diCh->getSampleRate();
+    deCh->setSampleRate(sampleRate);
+    }
+
     Decoder::start();
 }
 
@@ -195,6 +206,7 @@ void DecoderSerial::checkTrigger(uint8_t byte)
 void DecoderSerial::dispatchData()
 {
     DecodeChannel *deCh = m_outChannel->deCh;
+    DigitalChannel *diCh = inChan->m_diCh;
 
     int64_t sampleRate = inChan->getSampleRate();
     int baudRate = m_baudrate;
@@ -203,17 +215,14 @@ void DecoderSerial::dispatchData()
     double sampleFactor = (double)sampleRate/(double)baudRate;
 
     uint8_t byte = 0;
-    int64_t origoIdx = inChan->getOrigoIdx();
-    //MTime origoT = MTime(origoIdx, sampleRate);
 
 
-    BinBuffer *inBuf = inChan->getInput();
-    if(!inBuf)
-        return;
-    for(int bufIdx = 0;bufIdx < inBuf->getSampleCount();bufIdx++)
+
+    while(m_buffPos <= diCh->getLastValidIdx())
     {
-        int64_t idx2 = m_inputSampleOrigo + bufIdx;
-        char v = (*inBuf)[bufIdx] ? 1 : 0;
+        int64_t bufIdx_ = m_buffPos++;
+        int64_t idx2 = bufIdx_;
+        char v = diCh->getSample(bufIdx_) ? 1 : 0;
 
         // Wait for the start of a byte
         if(m_byteStartSampleIdx == -1)
@@ -227,6 +236,9 @@ void DecoderSerial::dispatchData()
 
                 m_startPos = m_byteStartSampleIdx;
                 m_lastBitIdx = -1;
+
+                assert(idx2 < (int64_t)m_startPos || m_byteStartSampleIdx == -1);
+
             }
         }
         // Are we in the middle of the bit?
@@ -242,7 +254,7 @@ void DecoderSerial::dispatchData()
                 //assert(v == 1);
 
                 int preFactor = (sampleFactor/2.0);
-                int64_t startIdx = ((double)m_byteStartSampleIdx - preFactor) + origoIdx;
+                int64_t startIdx = ((double)m_byteStartSampleIdx - preFactor);
                 //MTime startT = MTime::fromSeconds(startIdx, sampleRate);
                 int durationSamples = (idx2 - m_byteStartSampleIdx + 1 + sampleFactor);
                 //MTime duration(durationSamples, sampleRate);
@@ -255,7 +267,7 @@ void DecoderSerial::dispatchData()
 #ifndef NDEBUG
                    data.magic = 0x67;
 #endif
-                   deCh->addSection(origoIdx, (startIdx)-origoIdx+1, &data, sizeof(data));
+                   deCh->addSection(0, (startIdx)-0+1, &data, sizeof(data));
                 }
 
                 data.m_isData = true;
@@ -284,14 +296,14 @@ void DecoderSerial::dispatchData()
                 m_lastBitIdx = bitIdx;
                 assert(idx2 < (int64_t)nextSamplePos);
             }
+            assert(idx2 < (int64_t)nextSamplePos || m_byteStartSampleIdx == -1);
             m_startPos = nextSamplePos;
         }
         assert(idx2 < (int64_t)m_startPos || m_byteStartSampleIdx == -1);
 
 
     }
-    m_inputSampleOrigo += inBuf->getSampleCount();
-    delete inBuf;
+
 
 }
 

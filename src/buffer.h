@@ -56,6 +56,8 @@ public:
     void trimLeft(int count);
     void trimRight(int count);
 
+    void swap(RleBinBuffer &other);
+
 
     bool isEmpty() const;
 

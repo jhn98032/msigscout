@@ -27,7 +27,7 @@
 Decoder::Decoder(QObject *parent)
     : QObject(parent)
 {
-    m_inputSampleOrigo = 0;
+    m_buffPos = 0;
 
 
     m_conf.addString(&m_label, "", "", "Name", true, "Name of bus");
@@ -69,7 +69,6 @@ void Decoder::setInputSampleRate(int inIdx, int64_t sampleRate)
         if(outChan->deCh)
             outChan->deCh->setSampleRate(sampleRate);
     }
-    m_inputs[inIdx]->m_inputStreams.setInputSampleRate(sampleRate);
 }
 
 
@@ -105,23 +104,14 @@ Decoder::InputChannel* Decoder::addInputChannel(QString name)
     InputChannel *inChan = new InputChannel();
     m_inputs.append(inChan);
 
-    connect(&inChan->m_inputStreams, &StreamUnit::onDataInput, this, &Decoder::onData);
-
+    inChan->m_diCh = nullptr;
     inChan->m_label += name;
     inChan->m_value += "";
     return inChan;
 }
 
 
-void Decoder::setOrigoIdx(int inIdx, int64_t origoIdx)
-{
-    m_inputs[inIdx]->m_inputStreams.setOrigoIdx(origoIdx);
-}
 
-void Decoder::addInput(int inIdx, BinBuffer *buffer)
-{
-    m_inputs[inIdx]->m_inputStreams.addInput(buffer);
-}
 
 QString Decoder::getOutputName(int outIdx)
 {
@@ -129,9 +119,15 @@ QString Decoder::getOutputName(int outIdx)
 }
 
 
-StreamUnit *Decoder::getInputStream(int inIdx)
+DigitalChannel *Decoder::getInputChannel(int inIdx)
 {
-    return &m_inputs[inIdx]->m_inputStreams;
+    return m_inputs[inIdx]->m_diCh;
+}
+
+
+void Decoder::setInputChannel(int inIdx, DigitalChannel *diCh)
+{
+    m_inputs[inIdx]->m_diCh = diCh;
 }
 
 void Decoder::setDecodeChannel(int outIdx, DecodeChannel *deCh)

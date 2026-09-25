@@ -186,6 +186,37 @@ void RleBinBuffer::trimLeft(int count)
 
 
 /**
+ * @brief Swaps the content of the buffer with another buffer.
+ * @param other     The buffer to swap with.
+ */
+void RleBinBuffer::swap(RleBinBuffer &other)
+{
+    uint8_t *this_data = m_data;
+    int this_count = m_count;
+    int this_maxSize = m_maxSize;
+    int this_sampleCount = m_sampleCount;
+    int this_cachedByteIdx = m_cachedByteIdx;
+    int this_cachedSampleOffset = m_cachedSampleOffset;
+
+    m_data = other.m_data;
+    m_count = other.m_count;
+    m_maxSize = other.m_maxSize;
+    m_sampleCount = other.m_sampleCount;
+    m_cachedByteIdx = other.m_cachedByteIdx;
+    m_cachedSampleOffset = other.m_cachedSampleOffset;
+
+    other.m_data = this_data;
+    other.m_count = this_count;
+    other.m_maxSize = this_maxSize;
+    other.m_sampleCount = this_sampleCount;
+    other.m_cachedByteIdx = this_cachedByteIdx;
+    other.m_cachedSampleOffset = this_cachedSampleOffset;
+
+}
+
+
+
+/**
  * @brief Removes items at the end of the buffer.
  * @param count     Number of samples to remove at the end of the buffer.
  */

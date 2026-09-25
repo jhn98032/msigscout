@@ -23,7 +23,6 @@
 #include <QVariant>
 #include <QStringList>
 
-#include "stream.h"
 #include "session.h"
 
 #include "../decoder.h"

@@ -25,14 +25,15 @@
 #include <QQueue>
 #include <QElapsedTimer>
 #include <QStringList>
+#include <QHash>
 
 #include "config.h"
-#include "stream.h"
 #include "channel.h"
 
 
 class SrDevice;
 class SrDriver;
+class DigitalChannel;
 
 class Sigrok : public QObject
 {
@@ -103,6 +104,7 @@ public:
             : m_ch(ch)
             ,m_triggerType(NO_TRIGGER)
             ,m_analogChannel(nullptr)
+            ,m_diCh(nullptr)
         {
 
         }
@@ -114,8 +116,8 @@ public:
         TriggerTypes m_triggerType;
         QString m_unit; // Type of measurement unit (Eg: "V", "I", "C")
 
-        StreamUnit m_outStream;
         AnalogChannel *m_analogChannel;
+        DigitalChannel *m_diCh;
     };
 
 
@@ -187,7 +189,7 @@ private:
     Channel *_getChannel(struct sr_channel *ch) { return m_channelLookup[ch]; }
 
 signals:
-    void onNewData();
+    //void onNewData();
     void onStateChanged();
     void onTriggered();
 
