@@ -179,22 +179,42 @@ void DigitalChannel::setSampleRate(int64_t sampleRate)
 
 
 /**
+ * @brief Searches for a specific value starting from a specific sample.
+ * @return The sample index of the first sample with the wanted value (or -1 if no found).
+*/
+int64_t DigitalChannel::findValue(int64_t startSampleIdx, bool wantedValue)
+{
+    assert(m_origoIdx <= startSampleIdx && startSampleIdx < m_origoIdx+getSampleCount());
+    startSampleIdx -= m_origoIdx;
+    int64_t offset = m_data.findValue(startSampleIdx, wantedValue, true);
+    if(offset == -1)
+        return -1;
+    return m_origoIdx+offset;
+}
+
+
+/**
  * @brief Searches for change in value starting from a specific sample.
  * @return The sample index of the first sample with different value (or -1 if no found).
 */
 int64_t DigitalChannel::findValueChange(int64_t startSampleIdx, bool searchForward)
 {
     assert(m_origoIdx <= startSampleIdx && startSampleIdx < m_origoIdx+getSampleCount());
+    startSampleIdx -= m_origoIdx;
 
     bool pivotV = m_data[startSampleIdx];
+    int64_t offset = 0;
     if(searchForward)
     {
-        return m_data.findValue(startSampleIdx+1, !pivotV, searchForward);
+        offset = m_data.findValue(startSampleIdx+1, !pivotV, searchForward);
     }
     else
     {
-        return m_data.findValue(startSampleIdx-1, !pivotV, searchForward);
+        offset = m_data.findValue(startSampleIdx-1, !pivotV, searchForward);
     }
+    if(offset == -1)
+        return -1;
+    return m_origoIdx+offset;
 }
 
 
@@ -219,6 +239,7 @@ void DecodeChannel::addSection(int64_t startIdx, int durationSamples, void *data
     Section s;
     assert(durationSamples > 0);
     assert(dataLen == m_decoder->getBlockDataSize());
+    assert(m_sampleRate != 0);
 
 
     if(!m_data.isEmpty())

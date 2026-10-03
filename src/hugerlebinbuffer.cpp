@@ -234,6 +234,8 @@ HugeRleBinBuffer::HugeRleBinBuffer()
     ,m_sampleCount(0)
 
 {
+    m_cachePageIdx = 0;
+
 }
 
 HugeRleBinBuffer::HugeRleBinBuffer(const HugeRleBinBuffer &src)
@@ -242,6 +244,7 @@ HugeRleBinBuffer::HugeRleBinBuffer(const HugeRleBinBuffer &src)
     ,m_maxPages(0)
     ,m_sampleCount(0)
 {
+    m_cachePageIdx = 0;
 
     append(src);
 }
@@ -437,6 +440,7 @@ void HugeRleBinBuffer::ensureSize(int wantedPageCount)
  */
 void HugeRleBinBuffer::trimLeft(int count)
 {
+    m_pageCache.reset();
     // Reset cache
     if(count <= 0)
         return;
@@ -655,6 +659,7 @@ int64_t HugeRleBinBuffer::getSampleCount() const
 
 void HugeRleBinBuffer::clear()
 {
+    m_pageCache.reset();
     for(int i = 0;i < m_pageCount;i++)
     {
         Page *page = m_pages[i];
@@ -694,16 +699,53 @@ int HugeRleBinBuffer::findPageIdx(int64_t sampleIdx) const
 {
     assert(sampleIdx < m_sampleCount);
     assert(0 <= sampleIdx);
-
     int minIdx = 0;
     int maxIdx = m_pageCount-1;
+
+    if(sampleIdx == 0)
+    {
+        m_cachePageIdx = 0;
+        return 0;
+    }
+
+    // Check last page looked like
+    if(0 <= m_cachePageIdx)
+    {
+        for(int i = 0;i < 2 && m_cachePageIdx < m_pageCount;i++)
+        {
+            Page *page = m_pages[m_cachePageIdx];
+            if(page->m_startSampleIndex <= sampleIdx)
+            {
+                if(sampleIdx < page->m_startSampleIndex+page->m_sampleCount)
+                {
+                    return m_cachePageIdx;
+                }
+                else
+                {
+                    m_cachePageIdx++;
+                    minIdx = m_cachePageIdx;
+                }
+            }
+            else
+            {
+                maxIdx = m_cachePageIdx;
+                break;
+            }
+        }
+    }
+    else
+    { assert(0); }
+
     while(minIdx <= maxIdx)
     {
         if((maxIdx-minIdx) <= 1)
         {
             Page *page = m_pages[minIdx];
             if(page->m_startSampleIndex <= sampleIdx && sampleIdx < page->m_startSampleIndex+page->m_sampleCount)
+            {
+                m_cachePageIdx = minIdx;
                 return minIdx;
+            }
             minIdx++;
         }
         else
@@ -735,6 +777,12 @@ bool HugeRleBinBuffer::getAt(int64_t sampleIdx) const
     assert(0 <= sampleIdx);
     assert(m_pageCount > 0);
 
+    if(m_pageCache.isValid())
+    {
+        if(m_pageCache.isHit(sampleIdx))
+            return m_pageCache.getValue();
+    }
+
     Page *page = findPage(sampleIdx);
     if(page == nullptr)
         return false;
@@ -745,7 +793,13 @@ bool HugeRleBinBuffer::getAt(int64_t sampleIdx) const
         bool v = (i%2) ? true : false;
         int len = page->m_data[i];
         if(sampleIdx < startSampleIdx+len)
+        {
+            m_pageCache.m_page = page;
+            m_pageCache.m_dataIdx = i;
+            m_pageCache.m_dataStartSampleIdx = startSampleIdx;
+            m_pageCache.m_value = v;
             return v;
+        }
         startSampleIdx += len;
     }
     assert(0);
@@ -754,37 +808,6 @@ bool HugeRleBinBuffer::getAt(int64_t sampleIdx) const
 
 
 
-bool HugeRleBinBuffer::uncached_getAt(int sampleIndex) const
-{
-    bool v = false;
-    assert(sampleIndex < m_sampleCount);
-
-    for(int pageIdx = 0;pageIdx < m_pageCount;pageIdx++)
-    {
-        Page *page = m_pages[pageIdx];
-        if(sampleIndex < page->m_sampleCount)
-        {
-            //page->verify();
-
-            const uint8_t *data = page->m_data;
-            const uint8_t *endData = page->m_data+page->m_count;
-            while(data < endData)
-            {
-                int runs = *(data++);
-                if(sampleIndex < runs)
-                    return v;
-                sampleIndex  -= runs;
-                v = v ? false : true;
-            }
-
-        }
-        sampleIndex -= page->m_sampleCount;
-
-    }
-
-    assert(0);
-    return false;
-}
 
 
 int64_t HugeRleBinBuffer::findValue(int64_t startSampleIdx, bool value, bool searchForward)

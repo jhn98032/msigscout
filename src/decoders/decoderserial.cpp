@@ -75,12 +75,14 @@ void DecoderSerial::start()
 
     DecodeChannel *deCh = m_outChannel->deCh;
     DigitalChannel *diCh = inChan->m_diCh;
+    assert(diCh != nullptr);
     if(diCh)
     {
-    int64_t sampleRate = diCh->getSampleRate();
-    deCh->setSampleRate(sampleRate);
-    }
+        int64_t sampleRate = diCh->getSampleRate();
+        deCh->setSampleRate(sampleRate);
 
+        m_buffPos = diCh->getFirstValidIdx();
+    }
     Decoder::start();
 }
 
@@ -216,20 +218,26 @@ void DecoderSerial::dispatchData()
 
     uint8_t byte = 0;
 
-
+    m_buffPos = std::max(m_buffPos, diCh->getFirstValidIdx());
 
     while(m_buffPos <= diCh->getLastValidIdx())
     {
-        int64_t bufIdx_ = m_buffPos++;
-        int64_t idx2 = bufIdx_;
-        char v = diCh->getSample(bufIdx_) ? 1 : 0;
+        const int64_t bufIdx_ = m_buffPos++;
+        const int64_t idx2 = bufIdx_;
 
         // Wait for the start of a byte
         if(m_byteStartSampleIdx == -1)
         {
-            if(!v && idx2 > sampleFactor)
+            int64_t foundPos = diCh->findValue(bufIdx_, false);
+            if(foundPos < sampleFactor && foundPos != -1)
+                foundPos = diCh->findValue(foundPos, false);
+
+            if(foundPos != -1)
             {
-                m_byteStartSampleIdx = idx2 + (sampleFactor/2.0);
+                m_buffPos = foundPos;
+
+
+                m_byteStartSampleIdx = foundPos + (sampleFactor/2.0);
 
                 // Do not sample to close to the last bit (faster than the baudrate)
                 m_byteStartSampleIdx = std::max(m_startPos, m_byteStartSampleIdx);
@@ -237,13 +245,18 @@ void DecoderSerial::dispatchData()
                 m_startPos = m_byteStartSampleIdx;
                 m_lastBitIdx = -1;
 
-                assert(idx2 < (int64_t)m_startPos || m_byteStartSampleIdx == -1);
+                assert(foundPos < (int64_t)m_startPos || m_byteStartSampleIdx == -1);
 
             }
+            else
+                m_buffPos = diCh->getLastValidIdx()+1;
+
         }
         // Are we in the middle of the bit?
         else if(m_startPos == (ssize_t)idx2)
         {
+            char v = diCh->getSample(bufIdx_) ? 1 : 0;
+
             m_lastBitSamplePos = m_startPos;
 
             int bitIdx = m_lastBitIdx+1;
@@ -267,7 +280,7 @@ void DecoderSerial::dispatchData()
 #ifndef NDEBUG
                    data.magic = 0x67;
 #endif
-                   deCh->addSection(0, (startIdx)-0+1, &data, sizeof(data));
+                   deCh->addSection(diCh->getFirstValidIdx(), (startIdx)-0+1, &data, sizeof(data));
                 }
 
                 data.m_isData = true;

@@ -96,7 +96,6 @@ public:
 private:
     void ensureSize(int s);
     void verify() const;
-    bool uncached_getAt(int index) const;
 
 
     int findPageIdx(int64_t sampleIdx) const;
@@ -104,6 +103,38 @@ private:
     Page* addPage();
 
 private:
+    mutable int m_cachePageIdx;
+
+    class PageCache
+    {
+    public:
+        Page *m_page;
+        int m_dataIdx;
+        int m_dataStartSampleIdx;
+        bool m_value;
+
+    public:
+        PageCache()
+        {
+            m_page = nullptr;
+        }
+
+
+        bool isHit(int64_t sampleIdx)
+        {
+            int len = m_page->m_data[m_dataIdx];
+
+            if(m_dataStartSampleIdx <= sampleIdx && sampleIdx < m_dataStartSampleIdx+len)
+                return true;
+            return false;
+        }
+
+        bool getValue() { return m_value; }
+        bool isValid()  { return m_page == nullptr ? false : true; }
+        void reset() { m_page = nullptr; }
+    };
+    mutable PageCache m_pageCache;
+
 
     Page **m_pages;
     int m_pageCount; //!< Number of pages in m_pages

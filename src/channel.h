@@ -150,13 +150,6 @@ private:
     HugeRleBinBuffer m_data;
 
 public:
-    struct Iterator
-    {
-        bool getSample(int64_t idx);
-        bool isAtEnd();
-    };
-public:
-    Iterator getIterator()  { return Iterator(); }
 
     DigitalChannel(int64_t origoSampleIdx);
 
@@ -192,6 +185,8 @@ public:
 
     bool getSample(int64_t idx);
     SigState getSample(int64_t firstIdx, int64_t lastIdx);
+
+    int64_t findValue(int64_t startSampleIdx, bool wantedValue);
 
     int64_t findValueChange(int64_t startSampleIdx, bool searchForward);
     int64_t getSampleCount() const;

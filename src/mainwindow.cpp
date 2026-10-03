@@ -479,7 +479,6 @@ void MainWindow::setupConnections()
     //
     Session *session = &sessionFrame->m_session;
 
-    session->clearData();
 
     for(Decoder *decoder : m_decoders)
     {
@@ -494,6 +493,7 @@ void MainWindow::setupConnections()
                 decoder->setInputChannel(inIdx, diCh);
 
             // Add existing data from the digital channel
+                decoder->start();
 
             decoder->dispatchData();
 
@@ -637,7 +637,6 @@ void MainWindow::onDecodersSettings()
 
         for(Decoder *decoder : m_decoders)
         {
-            decoder->start();
 
             // Connect Decoder with the DecoderChannel
             for(int outIdx = 0;outIdx < decoder->getOutputChannelCount();outIdx++)
@@ -652,6 +651,7 @@ void MainWindow::onDecodersSettings()
 
                 connect(deCh, &DecodeChannel::onNewData, this, &MainWindow::onNewDecodeData);
             }
+
 
             connect(decoder, &Decoder::onTriggered, this, &MainWindow::onEncoderTriggered);
 
