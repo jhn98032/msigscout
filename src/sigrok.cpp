@@ -348,7 +348,7 @@ uint64_t SrDevice::getSampleRate()
 
 /**
  * @brief Sets the sample rate.
- * @pram sampleRate   The samplerate in samples per second
+ * @param sampleRate   The samplerate in samples per second
  */
 void SrDevice::setSampleRate(uint64_t sampleRate)
 {

@@ -90,7 +90,6 @@ public:
 
     /**
  * @brief Returns a string for a given sample time.
- * @param sampleT       The time in seconds since the start of sampling.
  * @return The string.
  */
     QString sampleTimeToString() const
