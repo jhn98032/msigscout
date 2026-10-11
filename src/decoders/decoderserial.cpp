@@ -36,7 +36,6 @@ DecoderSerial::DecoderSerial(QObject *parent)
     ,m_lastBitSamplePos(0)
 {
     m_lastOrigoIdx = 0;
-    m_startPos = -1;
     m_lastBitIdx = -1;
     m_buffPos = 0;
 
@@ -64,9 +63,8 @@ DecoderSerial::DecoderSerial(QObject *parent)
 
 void DecoderSerial::start()
 {
-    m_startPos = -1;
     m_lastBitIdx = -1;
-
+    m_lastBitSamplePos = 0;
     m_byteStartSampleIdx = -1;
     m_buffPos = 0;
 
@@ -86,7 +84,7 @@ void DecoderSerial::start()
     Decoder::start();
 }
 
-
+/*
 void *DecoderSerial::getEmptyData()
 {
     //TODO
@@ -98,7 +96,7 @@ void *DecoderSerial::getEmptyData()
     empty.m_byte = 0;
     return &empty;
 }
-
+*/
 
 QString DecoderSerial::dataToString(const void *dataPtr)
 {
@@ -222,42 +220,45 @@ void DecoderSerial::dispatchData()
 
     while(m_buffPos <= diCh->getLastValidIdx())
     {
-        const int64_t bufIdx_ = m_buffPos++;
+        const int64_t bufIdx_ = m_buffPos;
         const int64_t idx2 = bufIdx_;
 
         // Wait for the start of a byte
         if(m_byteStartSampleIdx == -1)
         {
             int64_t foundPos = diCh->findValue(bufIdx_, false);
-            if(foundPos < sampleFactor && foundPos != -1)
+            assert(bufIdx_ <= foundPos || foundPos == -1);
+             if(foundPos < sampleFactor && foundPos != -1)
                 foundPos = diCh->findValue(foundPos, false);
+             assert(bufIdx_ <= foundPos || foundPos == -1);
 
             if(foundPos != -1)
             {
-                m_buffPos = foundPos;
-
-
+                // Get sample of first bit
                 m_byteStartSampleIdx = foundPos + (sampleFactor/2.0);
 
                 // Do not sample to close to the last bit (faster than the baudrate)
-                m_byteStartSampleIdx = std::max(m_startPos, m_byteStartSampleIdx);
+                m_byteStartSampleIdx = std::max((int)(m_lastBitSamplePos + sampleFactor), (int)m_byteStartSampleIdx);
 
-                m_startPos = m_byteStartSampleIdx;
+                m_buffPos = m_byteStartSampleIdx;
                 m_lastBitIdx = -1;
 
-                assert(foundPos < (int64_t)m_startPos || m_byteStartSampleIdx == -1);
+                assert(foundPos < (int64_t)m_buffPos || m_byteStartSampleIdx == -1);
 
             }
             else
                 m_buffPos = diCh->getLastValidIdx()+1;
 
+            assert(idx2 < (int64_t)m_buffPos || m_byteStartSampleIdx == -1);
+
+
         }
         // Are we in the middle of the bit?
-        else if(m_startPos == (ssize_t)idx2)
+        else
         {
             char v = diCh->getSample(bufIdx_) ? 1 : 0;
 
-            m_lastBitSamplePos = m_startPos;
+            m_lastBitSamplePos = m_buffPos;
 
             int bitIdx = m_lastBitIdx+1;
             int64_t nextSamplePos = m_byteStartSampleIdx + (int)((double)(bitIdx+1)*sampleFactor);
@@ -310,9 +311,9 @@ void DecoderSerial::dispatchData()
                 assert(idx2 < (int64_t)nextSamplePos);
             }
             assert(idx2 < (int64_t)nextSamplePos || m_byteStartSampleIdx == -1);
-            m_startPos = nextSamplePos;
+            m_buffPos = nextSamplePos;
         }
-        assert(idx2 < (int64_t)m_startPos || m_byteStartSampleIdx == -1);
+        assert(idx2 < (int64_t)m_buffPos || m_byteStartSampleIdx == -1);
 
 
     }

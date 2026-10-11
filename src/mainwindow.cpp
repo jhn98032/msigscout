@@ -491,18 +491,13 @@ void MainWindow::setupConnections()
             if(diCh != nullptr)
             {
                 decoder->setInputChannel(inIdx, diCh);
-
-            // Add existing data from the digital channel
-                decoder->start();
-
-            decoder->dispatchData();
-
-
-
             }
         }
 
+        // Add existing data from the digital channel
+        decoder->start();
 
+        decoder->dispatchData();
     }
 
     //

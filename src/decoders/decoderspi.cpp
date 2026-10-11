@@ -74,37 +74,108 @@ Decoder *DecoderSpi::createSpiDecoder()
 }
 
 
+
+void DecoderSpi::start()
+{
+    m_buffPos = 0;
+
+
+    int64_t sampleRate = getInputChannel(0)->getSampleRate();
+    m_outMiso->deCh->setSampleRate(sampleRate);
+    m_outMosi->deCh->setSampleRate(sampleRate);
+
+    Decoder::start();
+}
+
 void DecoderSpi::dispatchData()
 {
-    /*
-    //BinBuffer *inBuf = m_inputStream.getInput();
-    BinBuffer *inCsBuf = m_inCs->getInput();
-    if(!inCsBuf)
-        return;
-    int buffIdx = 0;
-    while(buffIdx < inCsBuf->getSampleCount())
+    DigitalChannel *csCh = m_inCs->m_diCh;
+    DigitalChannel *clkCh = m_inSck->m_diCh;
+    DigitalChannel *misoCh = m_inMiso->m_diCh;
+    DigitalChannel *mosiCh = m_inMosi->m_diCh;
+
+    m_buffPos = std::max(m_buffPos, getFirstValidIdx());
+
+    while(m_buffPos <= getLastValidIdx())
     {
+        typedef enum {IDLE,  START} STATE;
+        static STATE m_state;
+
+
         switch(m_state)
         {
-        case CS_HIGH:
+        case IDLE:
         {
-            int lowIdx = inCsBuf->find(buffIdx, false);
-            if(lowIdx != -1)
+            int64_t foundPos = csCh->findValue(m_buffPos, false);
+            if(foundPos != -1)
             {
-                buffIdx = lowIdx;
-                m_state = CS_LOW;
+                m_clockEdgeCnt = 0;
+                m_mosiData = 0;
+                m_misoData = 0;
+                m_buffPos = foundPos;
+                m_startPos = foundPos;
+                m_state = START;
+
+                m_lastCsPos = -1;
+
+
             }
+            else
+                m_buffPos = getLastValidIdx()+1;
         };break;
-        case CS_LOW:
+        case START:
         {
+            // Get pos when CS is going inactive
+            if(m_lastCsPos < 0)
+                m_lastCsPos = csCh->findValue(m_buffPos, true);
+
+            // Find clock edge
+            bool clk;
+            int64_t edgePos = clkCh->findValueChange(m_buffPos, true, &clk);
+
+            // CS going inactive before clock edge?
+            if(m_lastCsPos != -1 && ((edgePos != -1 && m_lastCsPos < edgePos) || edgePos == -1))
+            {
+                m_buffPos = m_lastCsPos;
+                m_state = IDLE;
+            }
+            else if(edgePos != -1)
+            {
+                if(clk)
+                {
+                    m_misoData = (m_misoData<<1) | misoCh->getSample(edgePos);
+                    m_mosiData = (m_mosiData<<1) | mosiCh->getSample(edgePos);
+                }
+
+                m_clockEdgeCnt++;
+                if(m_clockEdgeCnt == 1)
+                    m_startPos = edgePos;
+                else if(m_clockEdgeCnt == 16)
+                {
+                    CustomData data;
+                    data.m_data = m_misoData;
+                    m_outMiso->deCh->addSection(m_startPos, edgePos-m_startPos+1, &data, sizeof(data));
+                    data.m_data = m_mosiData;
+                    m_outMosi->deCh->addSection(m_startPos, edgePos-m_startPos+1, &data, sizeof(data));
+
+                    m_misoData = 0;
+                    m_mosiData = 0;
+                    m_clockEdgeCnt = 0;
+                }
+
+                m_buffPos = edgePos;
+
+            }
+            else
+                m_buffPos = getLastValidIdx()+1;
 
         };break;
+        default:assert(0);break;
         }
-    }
-    delete inCsBuf;
 
-    m_inputSampleOrigo += inCsBuf->getSampleCount();
-*/
+    }
+
+
 }
 
 
@@ -119,7 +190,8 @@ QString DecoderSpi::getTriggerTooltip()
 
 QString DecoderSpi::dataToString(const void *dataPtr)
 {
-    Q_UNUSED(dataPtr);
-    return "";
+    CustomData *data = (CustomData*)dataPtr;
+
+    return QString::asprintf("0x%02x", data->m_data);
 }
 

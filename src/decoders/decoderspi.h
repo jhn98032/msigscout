@@ -34,19 +34,29 @@ class DecoderSpi :  public Decoder
 public:
     DecoderSpi(QObject *parent = nullptr);
 
+
+    struct  __attribute__((packed))  CustomData
+    {
+        uint8_t m_data;
+    };
+    int getBlockDataSize() const { return sizeof(CustomData); }
+    QString dataToString(const void *dataPtr);
+   // virtual void *getEmptyData() { return nullptr; }
+
+
+
+
     QString getName() const { return "SPI"; }
 
     void dispatchData();
 
     QString getTriggerTooltip();
 
-    int getBlockDataSize() const { return 2; }
-    QString dataToString(const void *dataPtr);
-    virtual void *getEmptyData() { return nullptr; }
 
     void clearTriggerConfig() {}
     void setTriggerConfig(QString trigger) { Q_UNUSED(trigger); }
 
+    void start();
 
     static Decoder *createSpiDecoder();
 
@@ -68,6 +78,13 @@ private:
 
     size_t m_inputSampleOrigo;  // The sample index of the first input sample received
     enum { CS_HIGH, CS_LOW} m_state;
+
+    int64_t m_buffPos;
+    uint8_t m_mosiData;
+    uint8_t m_misoData;
+    int m_clockEdgeCnt;
+    int64_t m_startPos; // Start sample of SPI byte
+    int64_t m_lastCsPos; // Last sample before CS goes inactive
 
 };
 #endif // FILE_DECODERSPI_H

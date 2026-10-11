@@ -99,6 +99,42 @@ QString Decoder::getInputChannelLabel(int inIdx) const
 }
 
 
+/**
+ * @brief Returns the index of the first valid data from the input channels.
+ */
+int64_t Decoder::getFirstValidIdx()
+{
+    int64_t firstIdx = 0;
+    for(InputChannel* inCh : m_inputs)
+    {
+        if(inCh->m_diCh)
+            firstIdx = std::max(firstIdx, inCh->m_diCh->getFirstValidIdx());
+    }
+    return firstIdx;
+}
+
+
+
+/**
+ * @brief Returns the index of the last valid data from the input channels.
+ */
+int64_t Decoder::getLastValidIdx()
+{
+    int64_t lastIdx = -1;
+    for(InputChannel* inCh : m_inputs)
+    {
+        if(inCh->m_diCh)
+        {
+            if(lastIdx == -1)
+                lastIdx = inCh->m_diCh->getLastValidIdx();
+            else
+                lastIdx = std::min(lastIdx, inCh->m_diCh->getLastValidIdx());
+        }
+    }
+    return lastIdx;
+}
+
+
 Decoder::InputChannel* Decoder::addInputChannel(QString name)
 {
     InputChannel *inChan = new InputChannel();
@@ -135,6 +171,11 @@ void Decoder::setDecodeChannel(int outIdx, DecodeChannel *deCh)
     m_outputs[outIdx]->deCh = deCh;
 }
 
+
+DecodeChannel *Decoder::getDecodeChannel(int outIdx)
+{
+    return m_outputs[outIdx]->deCh;
+}
 
 Decoder::OutputChannel* Decoder::addOutputChannel(QString name)
 {

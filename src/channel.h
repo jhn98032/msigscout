@@ -188,7 +188,7 @@ public:
 
     int64_t findValue(int64_t startSampleIdx, bool wantedValue);
 
-    int64_t findValueChange(int64_t startSampleIdx, bool searchForward);
+    int64_t findValueChange(int64_t startSampleIdx, bool searchForward, bool *newValue = nullptr);
     int64_t getSampleCount() const;
 
 

@@ -812,6 +812,7 @@ bool HugeRleBinBuffer::getAt(int64_t sampleIdx) const
 
 int64_t HugeRleBinBuffer::findValue(int64_t startSampleIdx, bool value, bool searchForward)
 {
+    const int64_t origStartSampleIdx = startSampleIdx;
     if(isEmpty())
         return -1;
 
@@ -854,7 +855,9 @@ int64_t HugeRleBinBuffer::findValue(int64_t startSampleIdx, bool value, bool sea
                     continue;
                 bool v = (i%2) ? true : false;
                 if(v == value)
-                    return pageSampleIdx;
+                {
+                    return std::max(startSampleIdx, pageSampleIdx);
+                }
                 pageSampleIdx += len;
             }
             byteIdx = 0;
@@ -873,7 +876,9 @@ int64_t HugeRleBinBuffer::findValue(int64_t startSampleIdx, bool value, bool sea
                 {
                     bool v = (i%2) ? true : false;
                     if(v == value)
-                        return pageSampleIdx+len-1;
+                    {
+                        return std::max(startSampleIdx, pageSampleIdx+len-1);
+                    }
                 }
                 if(i > 0)
                     pageSampleIdx -= page->m_data[i-1];

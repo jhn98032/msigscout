@@ -49,7 +49,7 @@ public:
 
     void dispatchData();
 
-    void *getEmptyData();
+  //  void *getEmptyData();
 
 
     QString getTriggerTooltip();
@@ -68,7 +68,6 @@ private:
 public:
 
     int64_t m_lastBitSamplePos; //!< The sampling position of the last bit
-    int64_t m_startPos;     //!< The position where the next bit sampling should be done at
     int64_t m_byteStartSampleIdx;   // The sampling position of the first bit
     int m_lastBitIdx;
 

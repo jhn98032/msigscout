@@ -55,12 +55,12 @@ public:
     virtual ~Decoder();
 
 
-    virtual void start();
+    virtual void start() = 0;
     virtual void dispatchData() = 0;
 
     virtual int getBlockDataSize() const = 0;
     virtual QString dataToString(const void *dataPtr) = 0;
-    virtual void *getEmptyData() = 0 ;
+ //  virtual void *getEmptyData() = 0 ;
 
 
     virtual QString getName() const = 0;
@@ -93,10 +93,14 @@ public:
     DigitalChannel *getInputChannel(int inIdx);
 
     void setDecodeChannel(int outIdx, DecodeChannel *deCh);
+    DecodeChannel *getDecodeChannel(int outIdx);
     int getOutputChannelCount() { return m_outputs.size(); }
     Decoder::OutputChannel *addOutputChannel(QString name);
     QString getOutputName(int outIdx);
 
+
+    int64_t getFirstValidIdx();
+    int64_t getLastValidIdx();
 
 
 
