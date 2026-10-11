@@ -30,13 +30,16 @@ jobs:
           doxygen \
           graphviz \
           libsigrok-dev \
-          libgl1-mesa-dev
+          libgl1-mesa-dev \
+          file \
+          wget
 
-    # Build the project
+    # Build dependencies
     - name: Checkout and build dependencies
       run: |
         ./install_deps.sh
 
+    # Build the project
     - name: Build main Qt5 application
       run: |
         ./build.py --build-all --prefix=$(pwd)/AppDir
