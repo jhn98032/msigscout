@@ -120,7 +120,7 @@ findScale(double v)
     return 3*n+x;
 }
 
-#ifdef TEST_PROGRAM
+#ifdef SCALE_TEST_PROGRAM
 int
 main(void)
 {
@@ -129,7 +129,7 @@ main(void)
     for (int i = 0; i < 18; i++)
     {
         double v, scaled;
-        v = scope_scale(i);
+        v = scopeScale(i);
         const char *unit = format_si(v, &scaled);
         printf("Step %2d: %7.3f %s\n", i, scaled, unit);
     }
@@ -137,12 +137,12 @@ main(void)
     {
         double scaled;
         double vValues[] = {0.012, 0.019, 0.022, 49.0, 99.0, 101.0};
-        for(int i = 0;i < sizeof(vValues)/sizeof(vValues[0]);i++)
+        for(int i = 0;i < (int)(sizeof(vValues)/sizeof(vValues[0]));i++)
         {
             double v = vValues[i];
             int n = findScale(v);
 
-            const char *unit = format_si(scope_scale(n), &scaled);
+            const char *unit = format_si(scopeScale(n), &scaled);
             printf("%.4f =>  %2d: %7.3f %s\n", v, n, scaled, unit);
         }
     }

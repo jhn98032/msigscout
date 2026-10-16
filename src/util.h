@@ -40,6 +40,8 @@ QString intToString(size_t i);
 
 QString insertDividersInString(QString text);
 
+uint8_t bitReverseU8(uint8_t d);
+uint32_t bitReverseU32(uint32_t d);
 
 #endif // FILE__UTIL_H
 

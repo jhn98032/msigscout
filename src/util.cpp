@@ -295,9 +295,45 @@ QString intToString(size_t i)
 
 
 
+/**
+ * @brief Reverses the bits in a uint8_t (MSB to LSB)
+ * @param d   Data to reverse
+ * @return  The reversed.
+ *
+ * Eg:   bitReverse(0b10000000) -> 0b00000001
+ */
+uint8_t bitReverseU8(uint8_t d)
+{
+    d = (d & 0xF0) >> 4 | (d & 0x0F) << 4;
+    d = (d & 0xCC) >> 2 | (d & 0x33) << 2;
+    d = (d & 0xAA) >> 1 | (d & 0x55) << 1;
+    return d;
+}
+
+/**
+ * @brief Reverses the bits in a uint8_t (MSB to LSB)
+ * @param d   Data to reverse
+ * @return  The reversed.
+ *
+ * Eg:   bitReverse(0b10000000) -> 0b00000001
+ */
+uint32_t bitReverseU32(uint32_t d)
+{
+    d = (d & 0xFFFF0000) >> 16 | (d & 0x0000FFFF) << 16;
+    d = (d & 0xFF00FF00) >> 8  | (d & 0x00FF00FF) << 8;
+    d = (d & 0xF0F0F0F0) >> 4  | (d & 0x0F0F0F0F) << 4;
+    d = (d & 0xCCCCCCCC) >> 2  | (d & 0x33333333) << 2;
+    d = (d & 0xAAAAAAAA) >> 1  | (d & 0x55555555) << 1;
+
+     return d;
+}
+
+
+
 #ifdef UTIL_TEST_PROGRAM
 int main()
 {
+    assert(bitReverseU32(0x12345678) == 0x1E6A2C48);
     assert(stringToMemorySize("") == 0);
     assert(stringToMemorySize("1") == 1);
     assert(stringToMemorySize("123GiB") == 123*1024*1024*1024LL);
