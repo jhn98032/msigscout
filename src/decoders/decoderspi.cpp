@@ -22,6 +22,8 @@
 
 #include "log.h"
 #include "qtutil.h"
+#include "util.h"
+
 
 
 
@@ -63,6 +65,7 @@ DecoderSpi::DecoderSpi(QObject *parent)
 
     m_state = CS_HIGH;
 }
+
 
 
 
@@ -153,9 +156,9 @@ void DecoderSpi::dispatchData()
                 else if(m_clockEdgeCnt == 16)
                 {
                     CustomData data;
-                    data.m_data = m_misoData;
+                    data.m_data = m_confBitOrder ? m_misoData : (bitReverseU32((uint32_t)m_misoData)>>(32-m_confWordSize));
                     m_outMiso->deCh->addSection(m_startPos, edgePos-m_startPos+1, &data, sizeof(data));
-                    data.m_data = m_mosiData;
+                    data.m_data = m_confBitOrder ? m_mosiData : (bitReverseU32((uint32_t)m_mosiData)>>(32-m_confWordSize));
                     m_outMosi->deCh->addSection(m_startPos, edgePos-m_startPos+1, &data, sizeof(data));
 
                     m_misoData = 0;
