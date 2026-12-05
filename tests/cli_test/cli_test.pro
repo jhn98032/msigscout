@@ -10,6 +10,7 @@ SOURCES += \
         ../../src/blockvector.cpp \
         ../../src/hugerlebinbuffer.cpp \
         ../../src/channel.cpp \
+        ../../src/device.cpp ../../src/driver.cpp \
         ../../src/buffer.cpp \
         ../../src/sigrok.cpp \
         ../../src/log.cpp \
@@ -20,6 +21,7 @@ SOURCES += \
 HEADERS += \
         ../../src/blockvector.h \
         ../../src/hugerlebinbuffer.h \
+        ../../src/device.h ../../src/driver.h \
         ../../src/channel.h \
         ../../src/buffer.h \
         ../../src/log.h \

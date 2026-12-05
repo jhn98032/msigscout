@@ -55,9 +55,9 @@ int main(int argc, char **argv) {
         // printf("Driver: %s\n", qPrintable(name));
     }
 
-    QVector<SrDevice*> devList = sr.getDevices();
+    QVector<Device*> devList = sr.getDevices();
 
-    SrDevice *dev = devList[0];
+    Device *dev = devList[0];
 
 
     printf("Using:%s\n", qPrintable(dev->getModelName()));
