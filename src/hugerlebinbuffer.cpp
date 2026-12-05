@@ -812,7 +812,7 @@ bool HugeRleBinBuffer::getAt(int64_t sampleIdx) const
 
 int64_t HugeRleBinBuffer::findValue(int64_t startSampleIdx, bool value, bool searchForward)
 {
-    const int64_t origStartSampleIdx = startSampleIdx;
+    //const int64_t origStartSampleIdx = startSampleIdx;
     if(isEmpty())
         return -1;
 

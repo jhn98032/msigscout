@@ -250,8 +250,8 @@ void MainWindow::createUi()
     connect(m_ui.actionDecoders, &QAction::triggered, this, &MainWindow::onDecodersSettings);
     connect(m_ui.actionTriggers, &QAction::triggered, this, &MainWindow::onTriggerSettings);
 
-    connect(m_ui.checkBox_enableMarker1, &QCheckBox::stateChanged, this, &MainWindow::onMarker1Enable);
-    connect(m_ui.checkBox_enableMarker2, &QCheckBox::stateChanged, this, &MainWindow::onMarker2Enable);
+    connect(m_ui.checkBox_enableMarker1, &QCheckBox::checkStateChanged, this, &MainWindow::onMarker1Enable);
+    connect(m_ui.checkBox_enableMarker2, &QCheckBox::checkStateChanged, this, &MainWindow::onMarker2Enable);
 
     m_ui.groupBox_cursor->setChecked(cfg.m_enableCursor);
     connect(m_ui.groupBox_cursor, &QGroupBox::clicked, this, &MainWindow::onEnableCursor);
@@ -419,7 +419,7 @@ void MainWindow::onDecoderCurrentChanged(const QModelIndex &current, const QMode
 
 
 
-void MainWindow::onMarker1Enable(int state)
+void MainWindow::onMarker1Enable(Qt::CheckState state)
 {
     SessionFrame *sessionFrame = (SessionFrame *)m_ui.tabWidget->currentWidget();
     SignalView *sigView = sessionFrame->m_ui->widget;
@@ -428,7 +428,7 @@ void MainWindow::onMarker1Enable(int state)
 
 }
 
-void MainWindow::onMarker2Enable(int state)
+void MainWindow::onMarker2Enable(Qt::CheckState state)
 {
     SessionFrame *sessionFrame = (SessionFrame *)m_ui.tabWidget->currentWidget();
     SignalView *sigView = sessionFrame->m_ui->widget;

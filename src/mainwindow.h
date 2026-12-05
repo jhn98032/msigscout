@@ -96,8 +96,8 @@ public slots:
     void onProgramSettings();
 
     void onEnableCursor(bool checked);
-    void onMarker1Enable(int state);
-    void onMarker2Enable(int state);
+    void onMarker1Enable(Qt::CheckState state);
+    void onMarker2Enable(Qt::CheckState state);
 
     void onAddSession();
 

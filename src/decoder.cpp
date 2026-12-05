@@ -62,8 +62,15 @@ void Decoder::onData()
 
 
 
+/**
+ * @brief Sets samplerate of a channel
+ * @param inIdx     The input channel to operate on
+ * @todo Handle different samplesrates per channel
+ */
 void Decoder::setInputSampleRate(int inIdx, int64_t sampleRate)
 {
+
+    Q_UNUSED(inIdx);
     for(OutputChannel *outChan :m_outputs)
     {
         if(outChan->deCh)
