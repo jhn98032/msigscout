@@ -1,6 +1,8 @@
 MSigScout
 =========
 
+.. image:: doc/screenshot.png
+
 A simple logic analyzer GUI using sigrok for accessing devices
 licensed according to GPL3.
 
