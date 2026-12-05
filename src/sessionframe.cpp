@@ -115,19 +115,11 @@ void SessionFrame::setCurrentFile(QString fileName)
     Settings &cfg = Settings::getSettings();
 
 
-    // Remove duplicates, then place current file at the top of the list of recent files
-    QStringList files = cfg.m_recentFileList;
-    files.removeAll(fileName);
-    files.prepend(fileName);
-
-    // Make sure that the recent file list is not to long
-    while (files.size() > cfg.m_maxRecentFiles)
-    {
-        files.removeLast();
-    }
-
-    cfg.m_recentFileList = files;
+    cfg.appendRecentFilename(fileName);
 }
+
+
+
 
 void SessionFrame::setName(QString name)
 {

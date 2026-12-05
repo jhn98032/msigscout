@@ -102,7 +102,9 @@ MainWindow::~MainWindow()
 
 }
 
-
+/**
+* @brief Saves the program settings to the settings file.
+*/
 void MainWindow::saveConfig()
 {
     Settings &cfg = Settings::getSettings();
@@ -111,6 +113,11 @@ void MainWindow::saveConfig()
     cfg.save(configFilename);
 }
 
+
+
+/**
+* @brief Loads the program settings to from the settings file.
+*/
 void MainWindow::loadConfig()
 {
     Settings &cfg = Settings::getSettings();

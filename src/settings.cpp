@@ -62,8 +62,9 @@ void Settings::signalSettingsChanged()
 
 void Settings::fillInStorage(SettingsStore *store)
 {
-    store->addBool(&m_enableCursor, true, "Misc", "Enable cursor", false, "Enable the cursor driven by the mouse");
     store->addStringList(&m_recentFileList, QStringList(), "Misc", "Recent files", false);
+
+    store->addBool(&m_enableCursor, true, "Misc", "Enable cursor", false, "Enable the cursor driven by the mouse");
 
     store->addColor(&m_dotColor, Qt::darkGray, "SignalView", "Dot color", true, "Sample dot color");
     store->addColor(&m_highColor, Qt::blue, "SignalView", "High level color", true, "Color for logic signal when it is high");
@@ -104,6 +105,29 @@ void Settings::fillInStorage(SettingsStore *store)
 
 
 
+
+/**
+ * @brief Adds a filename to the list of recent opened files.
+ */
+void Settings::appendRecentFilename(QString fileName)
+{
+    // Remove duplicates, then place current file at the top of the list of recent files
+    m_recentFileList.removeAll(fileName);
+    m_recentFileList.prepend(fileName);
+
+
+    // Make sure that the recent file list is not to long
+    while (m_recentFileList.size() > m_maxRecentFiles)
+    {
+        m_recentFileList.removeLast();
+    }
+}
+
+
+
+/**
+* @brief Loads settings from a file
+*/
 int Settings::load(QString configFilename)
 {
     SettingsStore store;
@@ -114,18 +138,15 @@ int Settings::load(QString configFilename)
     if(ini.load(configFilename))
         return -1;
 
-
-
-
     store.fromIni(ini);
-
-
-
     return 0;
 }
 
 
 
+/**
+* @brief Settings to a file
+*/
 int Settings::save(QString configFilename)
 {
     Ini ini;

@@ -39,6 +39,8 @@ public:
 
     void signalSettingsChanged();
 
+    void appendRecentFilename(QString filename);
+
     void fillInStorage(SettingsStore *store);
 
     QColor getChannelBackground(int idx);

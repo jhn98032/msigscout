@@ -2,7 +2,7 @@
 
 
 all:
-	mqt_unit_test.py -C unit_tests/ run
+	mqt_unit_test -C unit_tests/ run
 
 clean:
 	make -C cli_test clean

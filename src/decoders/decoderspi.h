@@ -66,7 +66,7 @@ private:
     int m_confCpol;
     int m_confCpha;
     int m_confCsPolarity;
-    int m_confWordSize;
+    int m_confWordSize;         //!<   Number of bits for each word
     int m_confBitOrder;
 
     Decoder::OutputChannel* m_outMosi;
