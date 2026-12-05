@@ -7,9 +7,10 @@ install:
 
 clean:
 	./build.py clean
-	@make -C tests
+	@$(MAKE) -C tests clean
+	@$(MAKE) -C doc clean
 
 distclean:
-	@make clean
+	@$(MAKE) clean
 	chmod a-x src/*.pro src/*.cpp src/*.h
 
