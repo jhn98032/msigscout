@@ -9,7 +9,7 @@
 
 #define APP_MAJOR 1
 #define APP_MINOR 0
-#define APP_PATCH 5
+#define APP_PATCH 6
 
 
 #endif // FILE__VERSION_H
