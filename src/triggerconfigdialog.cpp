@@ -28,7 +28,7 @@
 #include "util.h"
 
 
-TriggerDialog::TriggerDialog(SrDevice *device, QVector<Decoder*> *decoders, Session *session, QWidget *parent)
+TriggerDialog::TriggerDialog(Device *device, QVector<Decoder*> *decoders, Session *session, QWidget *parent)
     : QDialog(parent)
     , m_ui(new Ui::TriggerDialog)
     ,m_decoders(decoders)
@@ -81,7 +81,7 @@ void TriggerDialog::save()
         if(chIdx < deviceChannelList.size())
         {
             int devChIdx = deviceChannelList[chIdx];
-            m_device->setTriggerConfig(devChIdx, (SrDevice::TriggerTypes)comboBoxTriggerValue->currentIndex());
+            m_device->setTriggerConfig(devChIdx, (Device::TriggerTypes)comboBoxTriggerValue->currentIndex());
         }
         else
         {

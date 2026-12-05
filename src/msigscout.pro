@@ -8,6 +8,7 @@ SOURCES += msigscout.cpp \
     channel.cpp \
     circularbuffer.cpp \
     colorbutton.cpp \
+    driver.cpp \
     eventtablemodel.cpp \
     hugerlebinbuffer.cpp \
     decoderconfigdialog.cpp \
@@ -45,6 +46,7 @@ HEADERS += mainwindow.h \
     channel.h \
     circularbuffer.h \
     colorbutton.h \
+    driver.h \
     eventtablemodel.h \
     hugerlebinbuffer.h \
     decoderconfigdialog.h \

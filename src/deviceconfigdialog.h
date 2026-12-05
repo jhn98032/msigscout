@@ -24,7 +24,7 @@
 #include <QVector>
 #include <QCheckBox>
 
-#include "sigrok.h"
+#include "driver.h"
 
 namespace Ui {
 class DeviceConfig;
@@ -35,10 +35,10 @@ class DeviceConfigDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit DeviceConfigDialog(QWidget *parent,  Sigrok *sr);
+    explicit DeviceConfigDialog(QWidget *parent,  Driver *sr);
     ~DeviceConfigDialog();
-    SrDevice *getDevice();
-    void selectDevice(SrDevice *dev);
+    Device *getDevice();
+    void selectDevice(Device *dev);
 
     QVector<int> getEnabledChannels();
     void setEnabledChannels(QVector<int> channels);
@@ -59,7 +59,7 @@ public slots:
 private:
     Ui::DeviceConfig *m_ui;
     QGridLayout *m_groupBoxLayout;
-    Sigrok *m_sr;
+    Driver *m_sr;
 
     struct ChannelInfo
     {

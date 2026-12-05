@@ -71,7 +71,7 @@ const char *timevalToString(struct timeval tv, char *buff, int buffLength)
 
 
 Sigrok::Sigrok(QObject *parent)
-    : QObject{parent}
+    : Driver{parent}
 {
     debugMsg("    Sigrok()");
     m_srCtx = nullptr;
@@ -145,12 +145,14 @@ QStringList Sigrok::getDriverList()
 
 
 
-QVector<SrDevice*> Sigrok::getDevices()
+QVector<Device*> Sigrok::getDevices()
 {
-    QVector<SrDevice*> devList;
+    QVector<Device*> devList;
     for(SrDriver *drv : m_drivers)
     {
-        devList += drv->m_devList;
+        for(SrDevice *dev : drv->m_devList)
+            devList += dev;
+        ;
     }
 
     return devList;
@@ -167,7 +169,8 @@ QVector<SrDevice*> Sigrok::getDevices()
 
 
 SrDevice::SrDevice(Sigrok *sr, SrDriver *drv)
-    : m_sdi(nullptr)
+    : Device(nullptr)
+    ,m_sdi(nullptr)
     ,m_isOpened(false)
     ,m_sr(sr)
     ,m_session(nullptr)
@@ -187,7 +190,7 @@ SrDevice::SrDevice(Sigrok *sr, SrDriver *drv)
 SrDevice::~SrDevice()
 {
 
-    for(Channel *ch : m_allChannels)
+    for(SrChannel *ch : m_allChannels)
     {
         delete ch;
 
@@ -373,7 +376,7 @@ void SrDevice::disableAllChannels()
     bool enable = false;
     m_enabledDigChannels.clear();
     m_enabledAnalogChannels.clear();
-    for(Channel* ch : m_allChannels)
+    for(SrChannel* ch : m_allChannels)
     {
         ch->m_isEnabled = enable;
         sr_dev_channel_enable(ch->m_ch, enable);
@@ -392,7 +395,7 @@ QVector<int> SrDevice::getEnabledChannels()
 QVector<int> SrDevice::getEnabledDigChannels()
 {
     QVector<int> channels;
-    for(Channel* ch :  m_enabledDigChannels)
+    for(SrChannel* ch :  m_enabledDigChannels)
     {
         channels += ch->getChannelIndex();
     }
@@ -403,7 +406,7 @@ QVector<int> SrDevice::getEnabledDigChannels()
 QVector<int> SrDevice::getEnabledAnalogChannels()
 {
     QVector<int> channels;
-    for(Channel* ch :  m_enabledAnalogChannels)
+    for(SrChannel* ch :  m_enabledAnalogChannels)
     {
         channels += ch->getChannelIndex();
     }
@@ -420,11 +423,11 @@ bool SrDevice::isChannelEnabled(int chIdx)
 void SrDevice::enableChannel(int chIdx, bool enable)
 {
     assert(0 <= chIdx && chIdx < m_allChannels.size());
-    Channel* ch = m_allChannels[chIdx];
+    SrChannel* ch = m_allChannels[chIdx];
     ch->m_isEnabled = enable;
 
     assert(ch->m_ch->type == SR_CHANNEL_ANALOG || ch->m_ch->type == SR_CHANNEL_LOGIC);
-    QVector<Channel*> *enabledChannelList = nullptr;
+    QVector<SrChannel*> *enabledChannelList = nullptr;
     if(ch->m_ch->type == SR_CHANNEL_ANALOG)
         enabledChannelList = &m_enabledAnalogChannels;
     else
@@ -441,14 +444,20 @@ void SrDevice::enableChannel(int chIdx, bool enable)
 
 }
 
+
+
 SrDevice::ChannelType SrDevice::getChannelType(int chIdx)
 {
-    return (SrDevice::ChannelType)m_allChannels[chIdx]->m_ch->type;
+    const sr_channel *ch  = m_allChannels[chIdx]->m_ch;
+    return (SrDevice::ChannelType)((ch->type == SR_CHANNEL_ANALOG) ? CT_ANALOG : CT_DIGITAL);
 }
+
+
 
 QString SrDevice::getChannelName(int chIdx)
 {
-    return m_allChannels[chIdx]->m_ch->name;
+    const sr_channel *ch  = m_allChannels[chIdx]->m_ch;
+    return ch->name;
 }
 
 QString SrDevice::getChannelUnit(int chIdx)
@@ -524,7 +533,7 @@ void SrDevice::_getChannelInfo()
         if(isAnalog || isLogic)
         {
             // Add channel
-            Channel *gch = new Channel(ch);
+            SrChannel *gch = new SrChannel(ch);
             switch(mq)
             {
             case SR_MQ_VOLTAGE: gch->m_unit = "V";break;
@@ -744,6 +753,22 @@ void SrDevice::triggerCheck(int bitIdx)
     }
 }
 
+QVector<Device::Channel*> SrDevice::getEnabledDigChannelInfo()
+{
+    QVector<Device::Channel*> list;
+    for(auto *ch : m_enabledDigChannels)
+        list += ch;
+    return list;
+}
+
+
+QVector<Device::Channel*> SrDevice::getEnabledAnalogChannelInfo()
+{
+    QVector<Device::Channel*> list;
+    for(auto *ch : m_enabledAnalogChannels)
+        list += ch;
+    return list;
+}
 
 void SrDevice::forceTrigger()
 {

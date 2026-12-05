@@ -288,6 +288,7 @@ void MainWindow::createUi()
 
 
     m_ui.actionStop->setEnabled(false);
+    m_ui.actionStart->setEnabled(false);
 
 
     // Setup splitter
@@ -511,7 +512,7 @@ void MainWindow::setupConnections()
     if(m_dev)
     {
         // Map sigrok digital channel with session channel
-        for(SrDevice::Channel *ch : m_dev->m_enabledDigChannels)
+        for(Device::Channel *ch : m_dev->getEnabledDigChannelInfo())
         {
             int chIdx = ch->getChannelIndex();
             QString channelName = m_dev->getChannelName(chIdx);
@@ -525,7 +526,7 @@ void MainWindow::setupConnections()
         }
 
         // Map sigrok analog channel with session channel
-        for(SrDevice::Channel *ch : m_dev->m_enabledAnalogChannels)
+        for(Device::Channel *ch : m_dev->getEnabledAnalogChannelInfo())
         {
             int chIdx = ch->getChannelIndex();
             QString channelName = m_dev->getChannelName(chIdx);
@@ -706,7 +707,7 @@ void MainWindow::onCaptureSettings()
 
         m_dev = cfg.getDevice();
 
-        connect(m_dev, &SrDevice::onStateChanged, this, &MainWindow::onDeviceStateChanged );
+        connect(m_dev, &Device::onStateChanged, this, &MainWindow::onDeviceStateChanged );
 
 
         // Select channels
@@ -732,7 +733,7 @@ void MainWindow::onCaptureSettings()
 
 
         // Add the digital channels
-        for(SrDevice::Channel *ch : m_dev->m_enabledDigChannels)
+        for(Device::Channel *ch : m_dev->getEnabledDigChannelInfo())
         {
             int chIdx = ch->getChannelIndex();
             DigitalChannel *diCh = session->addDigitalChannel(m_dev->getChannelName(chIdx), 0);
@@ -740,7 +741,7 @@ void MainWindow::onCaptureSettings()
         }
 
         // Add the analog channels
-        for(SrDevice::Channel *ch : m_dev->m_enabledAnalogChannels)
+        for(Device::Channel *ch : m_dev->getEnabledAnalogChannelInfo())
         {
             int chIdx = ch->getChannelIndex();
             AnalogChannel *anCh = session->addAnalogChannel(m_dev->getChannelName(chIdx), 0);
@@ -776,6 +777,8 @@ void MainWindow::onCaptureSettings()
         sessionFrame->setName(sessionName);
         m_ui.tabWidget->setTabText(m_ui.tabWidget->currentIndex(), sessionName);
 
+
+        m_ui.actionStart->setEnabled(true);
 
     }
     else

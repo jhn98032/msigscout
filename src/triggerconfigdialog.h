@@ -23,8 +23,7 @@
 #include <QGridLayout>
 
 #include "decoder.h"
-
-#include "sigrok.h"
+#include "device.h"
 
 
 
@@ -37,7 +36,7 @@ class TriggerDialog : public QDialog
     Q_OBJECT
 
 public:
-    explicit TriggerDialog(SrDevice *device, QVector<Decoder*> *decoders, Session *session, QWidget *parent = nullptr);
+    explicit TriggerDialog(Device *device, QVector<Decoder*> *decoders, Session *session, QWidget *parent = nullptr);
     ~TriggerDialog();
 
     bool isTriggerMode();
@@ -57,7 +56,7 @@ private:
     Ui::TriggerDialog *m_ui;
     QVector<Decoder *> *m_decoders;
     Session *m_session;
-    SrDevice *m_device;
+    Device *m_device;
 
     QGridLayout *m_groupBoxLayout;
 

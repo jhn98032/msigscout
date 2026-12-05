@@ -115,7 +115,7 @@ public slots:
 public:
     //Device m_device;
     Sigrok m_sr;
-    SrDevice * m_dev;
+    Device * m_dev;
     //QMap<int, DigitalChannel *> m_channelInfo;
     QVector<Decoder *> m_decoders;
     QTimer m_newDecodeEventTimer;

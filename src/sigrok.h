@@ -27,15 +27,20 @@
 #include <QStringList>
 #include <QHash>
 
+#include "device.h"
 #include "config.h"
 #include "channel.h"
+#include "driver.h"
 
 
 class SrDevice;
 class SrDriver;
 class DigitalChannel;
 
-class Sigrok : public QObject
+
+
+
+class Sigrok : public Driver
 {
     Q_OBJECT
 
@@ -65,7 +70,7 @@ public:
     }
 
 
-    QVector<SrDevice*> getDevices();
+    QVector<Device*> getDevices();
 
 public:
 
@@ -74,50 +79,25 @@ public:
 
 
 
-class SrDevice : public QObject
+class SrDevice : public Device
 {
     Q_OBJECT
 
 public:
 
 
-    enum TriggerTypes
-    {
-        NO_TRIGGER = 0,
-        RISING_EDGE,
-        FALLING_EDGE,
-        LOW,
-        HIGH
-    };
 
-    enum ChannelType
-    {
-        CT_ANALOG = SR_CHANNEL_ANALOG,
-        CT_DIGITAL = SR_CHANNEL_LOGIC
-
-    };
-
-    struct Channel
+    struct SrChannel : Device::Channel
     {
     public:
-        Channel(struct sr_channel *ch)
+        SrChannel(struct sr_channel *ch)
             : m_ch(ch)
-            ,m_triggerType(NO_TRIGGER)
-            ,m_analogChannel(nullptr)
-            ,m_diCh(nullptr)
         {
 
         }
-        QString getChannelUnit() const { return m_unit; }
-
+        virtual ~SrChannel(){}
         int getChannelIndex() const { return m_ch->index; }
         struct sr_channel *m_ch;
-        bool m_isEnabled;
-        TriggerTypes m_triggerType;
-        QString m_unit; // Type of measurement unit (Eg: "V", "I", "C")
-
-        AnalogChannel *m_analogChannel;
-        DigitalChannel *m_diCh;
     };
 
 
@@ -146,7 +126,6 @@ public:
     void setMaxSamples(uint64_t maxSamples);
 
     QVector<uint64_t> getSupportedSampleRates();
-    bool hasFixedSampleRates();
     uint64_t minSampleRate() { return m_sampleRates[0]; }
     uint64_t maxSampleRate() { return m_sampleRates[1]; }
     uint64_t sampleRateSteps() { return m_sampleRates[2]; }
@@ -157,7 +136,7 @@ public:
     QVector<int> getEnabledDigChannels();
     QVector<int> getEnabledAnalogChannels();
     void enableChannel(int index, bool enable);
-    int getChannelCount() { return m_allChannels.size(); }
+    int getChannelCount() const { return m_allChannels.size(); }
     void dumpChannelInfo();
     bool isChannelEnabled(int index);
 
@@ -177,9 +156,13 @@ public:
     void setAfterTime(double t);
     void forceTrigger();
 
-    void _getChannelInfo();
+    QVector<Device::Channel*> getEnabledDigChannelInfo();
+    QVector<Device::Channel*> getEnabledAnalogChannelInfo();
+
 
 private:
+    void _getChannelInfo();
+
     static void callbackDataFeed(const struct sr_dev_inst *sdi,
                                         const struct sr_datafeed_packet *packet, void *cb_data);
 
@@ -188,10 +171,6 @@ private:
 
     Channel *_getChannel(struct sr_channel *ch) { return m_channelLookup[ch]; }
 
-signals:
-    //void onNewData();
-    void onStateChanged();
-    void onTriggered();
 
 public:
     struct sr_dev_inst *m_sdi;
@@ -200,10 +179,10 @@ public:
     struct sr_session *m_session;
     SrDriver *m_drv;
 
-    QHash<sr_channel*, Channel*> m_channelLookup;
-    QVector<Channel*> m_allChannels;
-    QVector<Channel*> m_enabledDigChannels;
-    QVector<Channel*> m_enabledAnalogChannels;
+    QHash<sr_channel*, SrChannel*> m_channelLookup;
+    QVector<SrChannel*> m_allChannels;
+    QVector<SrChannel*> m_enabledDigChannels;
+    QVector<SrChannel*> m_enabledAnalogChannels;
 
     QVector<uint64_t> m_sampleRates;
 

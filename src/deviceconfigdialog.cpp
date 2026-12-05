@@ -26,7 +26,7 @@
 #include "util.h"
 
 
-DeviceConfigDialog::DeviceConfigDialog(QWidget *parent, Sigrok *sr)
+DeviceConfigDialog::DeviceConfigDialog(QWidget *parent, Driver *sr)
     : QDialog(parent)
     ,m_ui(new Ui::DeviceConfig)
     ,m_sr(sr)
@@ -46,10 +46,10 @@ void DeviceConfigDialog::fillInUi()
     m_groupBoxLayout->setSpacing(0);
 
     // Fill in the devices
-    QVector<SrDevice*> devices = m_sr->getDevices();
+    QVector<Device*> devices = m_sr->getDevices();
     for(int i = 0;i < devices.size();i++)
     {
-        SrDevice*device = devices[i];
+        Device*device = devices[i];
         m_ui->comboBox_device->addItem(device->getModelName(), QVariant(i));
     }
 
@@ -149,7 +149,7 @@ void DeviceConfigDialog::onDeviceComboChanged(int index)
     m_channelInfo.clear();
 
 
-    SrDevice *device = getDevice();
+    Device *device = getDevice();
     QCheckBox *firstDigitalChannel = nullptr;
     if(device)
     {
@@ -160,9 +160,9 @@ void DeviceConfigDialog::onDeviceComboChanged(int index)
         for(int chIdx = 0;chIdx < device->getChannelCount();chIdx++)
         {
 
-            SrDevice::ChannelType chType = device->getChannelType(chIdx);
+            Device::ChannelType chType = device->getChannelType(chIdx);
             QCheckBox *checkBox = new QCheckBox(device->getChannelName(chIdx));
-            if(chType == SrDevice::CT_DIGITAL)
+            if(chType == Device::CT_DIGITAL)
             {
                 m_groupBoxLayout->addWidget(checkBox, digiChannels++,0);
             }
@@ -173,7 +173,7 @@ void DeviceConfigDialog::onDeviceComboChanged(int index)
             ChannelInfo chInfo;
             chInfo.m_idx = chIdx;
             chInfo.m_checkbox = checkBox;
-            chInfo.m_isDigitalChannel = (chType == SrDevice::CT_DIGITAL) ? true : false;
+            chInfo.m_isDigitalChannel = (chType == Device::CT_DIGITAL) ? true : false;
             m_channelInfo[checkBox] = chInfo;
             if(chInfo.m_isDigitalChannel && firstDigitalChannel == nullptr)
                 firstDigitalChannel= checkBox;
@@ -237,10 +237,10 @@ void DeviceConfigDialog::setEnabledChannels(QVector<int> channels)
 
 
 
-void DeviceConfigDialog::selectDevice(SrDevice *dev)
+void DeviceConfigDialog::selectDevice(Device *dev)
 {
     // Find the index of the device
-    QVector<SrDevice*> devices = m_sr->getDevices();
+    QVector<Device*> devices = m_sr->getDevices();
     int idx = devices.indexOf(dev);
     if(idx < 0)
         return;
@@ -255,13 +255,13 @@ void DeviceConfigDialog::selectDevice(SrDevice *dev)
 }
 
 
-SrDevice *DeviceConfigDialog::getDevice()
+Device *DeviceConfigDialog::getDevice()
 {
     QComboBox *comboBox = m_ui->comboBox_device;
     int idx = -1;
     if(comboBox->currentIndex() != -1)
         idx = m_ui->comboBox_device->currentData().toInt();
-    QVector<SrDevice*> devices = m_sr->getDevices();
+    QVector<Device*> devices = m_sr->getDevices();
     if(0 <= idx && idx < devices.size())
         return devices[idx];
     return nullptr;
