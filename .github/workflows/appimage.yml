@@ -42,10 +42,10 @@ jobs:
     # Build the project
     - name: Build main Qt5 application
       run: |
-        ./build.py --build-all --prefix=$(pwd)/AppDir
+        ./build.py --build-all --use-qt5 --prefix=$(pwd)/AppDir
         
         # Install into the AppDir staging directory
-        ./build.py install --prefix=$(pwd)/AppDir
+        ./build.py --use-qt5 install --prefix=$(pwd)/AppDir
         
     # Build AppImage
     - name: Generate AppImage
